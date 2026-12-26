@@ -4,7 +4,7 @@ A formally verified Klingon parser and sentence generator with [6,041 lexical en
 
 ## A message to the Klingon homeworld
 
-In April 2010, a [radio telescope in the Netherlands](https://web.archive.org/web/2012/http://www.u-theopera.org/official-invitation-sent-to-qo%E2%80%99nos) beamed an invitation to the Klingon homeworld. A Klingon opera was about to open in The Hague. Marc Okrand, who created the language, translated the invitation and [recorded it](https://klingonska.org/canon/mtk.html).
+In April 2010, a [radio telescope in the Netherlands](https://web.archive.org/web/2012/http://www.u-theopera.org/official-invitation-sent-to-qo%E2%80%99nos) beamed an invitation to the Klingon homeworld. A Klingon opera was opening in The Hague that September. Marc Okrand, who created the language, translated the invitation and [recorded it](https://klingonska.org/canon/mtk.html).
 
 One line says “The name of the opera is *’u’*.”
 
