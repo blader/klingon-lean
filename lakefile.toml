@@ -1,0 +1,17 @@
+name = "klingon"
+defaultTargets = ["Klingon", "Examples", "Main", "Corpus", "Extra"]
+
+[[lean_lib]]
+name = "Klingon"
+
+[[lean_lib]]
+name = "Examples"
+
+[[lean_lib]]
+name = "Main"
+
+[[lean_lib]]
+name = "Corpus"
+
+[[lean_lib]]
+name = "Extra"

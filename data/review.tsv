@@ -1,0 +1,184 @@
+ID	XML	TSV row	Headword	Field	Offset in normalized field	Match
+1	mem-01-b.xml	106	beyHom bey bey'a' jachtaH	notes	184	unclear
+2	mem-01-b.xml	112	be'	notes	50	whether
+3	mem-01-b.xml	173	bIreQ	notes	6	unknown
+4	mem-01-b.xml	179	bIS'ub	hidden_notes	113	Speculation
+5	mem-01-b.xml	181	bItaHrup'a'?	notes	495	whether
+6	mem-01-b.xml	244	borgh	hidden_notes	101	unclear
+7	mem-02-ch.xml	311	chach	hidden_notes	299	whether
+8	mem-02-ch.xml	348	chav	hidden_notes	6	not known
+9	mem-02-ch.xml	386	cheb	hidden_notes	120	whether
+10	mem-02-ch.xml	393	chel	hidden_notes	71	unknown
+11	mem-02-ch.xml	453	choljaH	hidden_notes	6	unknown
+12	mem-02-ch.xml	467	choQpel	notes	178	whether
+13	mem-03-D.xml	580	Daqturaq	notes	85	not clear
+14	mem-03-D.xml	580	Daqturaq	notes	95	whether
+15	mem-03-D.xml	634	Dep	notes	50	whether
+16	mem-03-D.xml	668	De'chel	notes	76	whether
+17	mem-03-D.xml	699	DIlyum	hidden_notes	178	unclear
+18	mem-03-D.xml	702	DIngwI'	hidden_notes	20	unknown
+19	mem-03-D.xml	765	Dop	definition	33	contradictory
+20	mem-03-D.xml	788	Doy'	hidden_notes	6	unclear
+21	mem-03-D.xml	797	Do'natu vagh	notes	39	disputed
+22	mem-04-gh.xml	988	ghItlh	hidden_notes	325	unsure
+23	mem-04-gh.xml	988	ghItlh	hidden_notes	332	whether
+24	mem-04-gh.xml	995	ghIv	hidden_notes	78	inconsistent
+25	mem-04-gh.xml	1070	gho''ong	hidden_notes	28	not clear
+26	mem-04-gh.xml	1096	ghuS	notes	89	not specified
+27	mem-05-H.xml	1304	HomHap tun	hidden_notes	5	not clear
+28	mem-05-H.xml	1409	Hurgh Duj	notes	75	Whether
+29	mem-06-j.xml	1489	jatlh	hidden_notes	325	unclear
+30	mem-06-j.xml	1500	jaw	notes	6	unknown
+31	mem-06-j.xml	1500	jaw	notes	14	whether
+32	mem-06-j.xml	1502	ja'	hidden_notes	127	contradicted
+33	mem-06-j.xml	1506	je	notes	132	ambiguous
+34	mem-06-j.xml	1516	jejSIp	notes	67	unknown
+35	mem-06-j.xml	1602	jol	hidden_notes	87	unclear
+36	mem-06-j.xml	1602	jol	hidden_notes	95	whether
+37	mem-06-j.xml	1602	jol	hidden_notes	124	whether
+38	mem-06-j.xml	1616	jonSeH yaH	notes	59	whether
+39	mem-07-l.xml	1704	latlh	notes	50	whether
+40	mem-07-l.xml	1733	leD	hidden_notes	40	unclear
+41	mem-07-l.xml	1753	lerchu'	notes	98	whether
+42	mem-07-l.xml	1772	ley'	hidden_notes	40	not specified
+43	mem-07-l.xml	1779	lIb	hidden_notes	104	unclear
+44	mem-07-l.xml	1793	lIn	notes	156	whether
+45	mem-07-l.xml	1811	lIvqa'nan	notes	54	whether
+46	mem-07-l.xml	1825	loD	notes	50	whether
+47	mem-07-l.xml	1852	lol	hidden_notes	163	unclear
+48	mem-07-l.xml	1857	lolSeHcha	notes	42	unknown
+49	mem-07-l.xml	1895	lo'laH	hidden_notes	482	contradictory
+50	mem-07-l.xml	1900	lu-	notes	155	unknown
+51	mem-08-m.xml	1985	maq	hidden_notes	91	not known
+52	mem-08-m.xml	1985	maq	hidden_notes	101	whether
+53	mem-08-m.xml	1999	marvargh	hidden_notes	140	unclear
+54	mem-08-m.xml	2005	maS'e' So'bogh pagh	notes	139	unclear
+55	mem-08-m.xml	2015	mavje'	hidden_notes	40	not specified
+56	mem-08-m.xml	2019	may	hidden_notes	34	unclear
+57	mem-08-m.xml	2106	mIjDang	hidden_notes	15	whether
+58	mem-08-m.xml	2109	mIllogh meyrI'	notes	118	whether
+59	mem-08-m.xml	2110	mIllogh mIr	notes	106	whether
+60	mem-08-m.xml	2138	mIStaq	hidden_notes	84	uncertain
+61	mem-08-m.xml	2240	muDDaq 'eDSeHcha lulaQlu'bogh	notes	42	unknown
+62	mem-09-n.xml	2308	nagh DIr	notes	35	whether
+63	mem-09-n.xml	2339	nan	hidden_notes	24	whether
+64	mem-09-n.xml	2357	naSIn	notes	59	whether
+65	mem-09-n.xml	2359	natlh	hidden_notes	6	unclear
+66	mem-09-n.xml	2360	natlh	hidden_notes	154	unclear
+67	mem-09-n.xml	2385	neghvar	notes	6	unclear
+68	mem-09-n.xml	2512	noSna'	notes	130	not known
+69	mem-09-n.xml	2545	nughI'	notes	54	unclear
+70	mem-09-n.xml	2559	num	hidden_notes	86	unclear
+71	mem-10-ng.xml	2589	ngach	definition	0	debate
+72	mem-10-ng.xml	2603	ngan	notes	268	not known
+73	mem-10-ng.xml	2631	nga'chuq	hidden_notes	109	unclear
+74	mem-10-ng.xml	2683	ngIp	notes	119	not clear
+75	mem-10-ng.xml	2733	ngugh	notes	161	unknown
+76	mem-11-p.xml	2766	pagh	notes	196	not sure
+77	mem-11-p.xml	2855	pet	hidden_notes	42	unclear
+78	mem-11-p.xml	2869	pe'vIl roS	notes	261	unknown
+79	mem-11-p.xml	2881	pIH	hidden_notes	5	unclear
+80	mem-11-p.xml	2881	pIH	hidden_notes	13	whether
+81	mem-11-p.xml	2904	pIqaD	hidden_notes	769	unknown
+82	mem-11-p.xml	2906	pIqcho'	hidden_notes	16	whether
+83	mem-11-p.xml	3005	puj	hidden_notes	6	unclear
+84	mem-12-q.xml	3132	qav'ap	notes	139	not clear
+85	mem-12-q.xml	3152	qa'	hidden_notes	85	unknown
+86	mem-12-q.xml	3177	qel	notes	35	whether
+87	mem-12-q.xml	3218	qey'Hav	hidden_notes	105	unclear
+88	mem-12-q.xml	3329	qubbID	notes	143	unknown
+89	mem-12-q.xml	3408	qu'	notes	75	whether
+90	mem-13-Q.xml	3464	Qa'Hom	hidden_notes	1087	unknown
+91	mem-13-Q.xml	3488	Qeq	hidden_notes	5	unclear
+92	mem-13-Q.xml	3570	QoQ	notes	94	whether
+93	mem-14-r.xml	3679	rav	hidden_notes	5	unclear
+94	mem-14-r.xml	3681	rav ... 'aqroS ...	notes	50	unknown
+95	mem-14-r.xml	3686	rayQeD	notes	55	unclear
+96	mem-14-r.xml	3764	reS	notes	81	unclear
+97	mem-14-r.xml	3854	rom'IS	hidden_notes	45	unclear
+98	mem-15-S.xml	3982	Sawqe'	notes	267	not clear
+99	mem-15-S.xml	4043	Se'vIr	notes	47	whether
+100	mem-15-S.xml	4094	SIr'eq	notes	5	unknown
+101	mem-15-S.xml	4106	SoD	hidden_notes	161	not clear
+102	mem-15-S.xml	4106	SoD	hidden_notes	171	whether
+103	mem-15-S.xml	4125	Solrogh	notes	129	whether
+104	mem-15-S.xml	4131	Sonme'	notes	48	whether
+105	mem-15-S.xml	4221	Suto'vo'qor	hidden_notes	164	inconsistent
+106	mem-15-S.xml	4221	Suto'vo'qor	hidden_notes	185	whether
+107	mem-15-S.xml	4221	Suto'vo'qor	hidden_notes	246	whether
+108	mem-16-t.xml	4256	tagh	notes	190	unknown
+109	mem-16-t.xml	4256	tagh	notes	199	unclear
+110	mem-16-t.xml	4322	taw	hidden_notes	98	whether
+111	mem-16-t.xml	4324	tawI'yan	notes	382	unknown
+112	mem-16-t.xml	4363	tem	notes	12	contradict
+113	mem-16-t.xml	4363	tem	definition	6	contradict
+114	mem-16-t.xml	4409	tew	hidden_notes	5	not clear
+115	mem-16-t.xml	4409	tew	hidden_notes	15	whether
+116	mem-16-t.xml	4430	tIHmey	hidden_notes	5	not clear
+117	mem-16-t.xml	4430	tIHmey	hidden_notes	15	whether
+118	mem-16-t.xml	4458	tIr	hidden_notes	13	unclear
+119	mem-16-t.xml	4487	tojbogh pa' tuHmey	hidden_notes	104	not clear
+120	mem-16-t.xml	4487	tojbogh pa' tuHmey	hidden_notes	114	whether
+121	mem-16-t.xml	4504	torSIv	hidden_notes	28	speculative
+122	mem-17-tlh.xml	4655	tlhIn	hidden_notes	164	whether
+123	mem-17-tlh.xml	4681	tlhoch	definition	0	contradict
+124	mem-17-tlh.xml	4712	tlhuch	hidden_notes	6	unclear
+125	mem-18-v.xml	4737	vaDjaj yaDDu'lIj.	notes	23	unclear
+126	mem-18-v.xml	4887	vItHay'	hidden_notes	5	not specified
+127	mem-18-v.xml	4887	vItHay'	hidden_notes	19	whether
+128	mem-18-v.xml	4887	vItHay'	hidden_notes	103	not known
+129	mem-18-v.xml	4910	vogh	hidden_notes	13	whether
+130	mem-18-v.xml	4922	voQ	hidden_notes	59	unclear
+131	mem-18-v.xml	4922	voQ	hidden_notes	67	whether
+132	mem-18-v.xml	4923	voQSIp	notes	67	unknown
+133	mem-18-v.xml	4925	vorcha'	notes	6	unclear
+134	mem-18-v.xml	4929	vov	hidden_notes	293	whether
+135	mem-19-w.xml	5059	wev	notes	494	unclear
+136	mem-19-w.xml	5059	wev	notes	517	whether
+137	mem-19-w.xml	5137	wuqwI' ghom	notes	152	not clear
+138	mem-20-y.xml	5205	yejHaD	notes	115	not clear
+139	mem-20-y.xml	5205	yejHaD	notes	184	not known
+140	mem-20-y.xml	5205	yejHaD	notes	194	whether
+141	mem-20-y.xml	5208	yej'an	notes	115	not clear
+142	mem-20-y.xml	5208	yej'an	notes	184	not known
+143	mem-20-y.xml	5208	yej'an	notes	194	whether
+144	mem-20-y.xml	5209	yelmo'	hidden_notes	57	not clear
+145	mem-20-y.xml	5209	yelmo'	hidden_notes	67	whether
+146	mem-20-y.xml	5280	yob	notes	55	whether
+147	mem-21-a.xml	5373	'alwI'	notes	112	unknown
+148	mem-21-a.xml	5387	'an	hidden_notes	650	unclear
+149	mem-21-a.xml	5416	'aqroS	notes	150	whether
+150	mem-21-a.xml	5417	'aqroS	hidden_notes	15	unclear
+151	mem-22-e.xml	5474	'eDSeHcha	notes	42	unknown
+152	mem-22-e.xml	5474	'eDSeHcha	notes	194	unknown
+153	mem-22-e.xml	5478	'ej De' vIchel	notes	173	whether
+154	mem-24-o.xml	5630	'och mutlhwI'	notes	43	whether
+155	mem-24-o.xml	5646	'op	definition	9	unknown
+156	mem-24-o.xml	5711	'o'wen	definition	26	ambiguous
+157	mem-25-u.xml	5729	'ul gho	hidden_notes	62	not clear
+158	mem-25-u.xml	5776	'ut'at	notes	48	whether
+159	mem-26-suffixes.xml	5787	-pu'	notes	135	whether
+160	mem-26-suffixes.xml	5788	-Du'	notes	54	whether
+161	mem-26-suffixes.xml	5816	-vIp	hidden_notes	5	not clear
+162	mem-26-suffixes.xml	5820	-lu'	notes	42	unknown
+163	mem-26-suffixes.xml	5841	-jaj	hidden_notes	118	contradicted
+164	mem-26-suffixes.xml	5846	-Ha'	hidden_notes	132	whether
+165	mem-26-suffixes.xml	5847	-qu'	hidden_notes	141	contradicted
+166	mem-27-extra.xml	6091	qo'qo	hidden_notes	6	unclear
+167	mem-27-extra.xml	6133	tanje'rIn	hidden_notes	6	unclear
+168	mem-27-extra.xml	6242	Daq	notes	19	not known
+169	mem-27-extra.xml	6244	DIj	notes	16	not known
+170	mem-27-extra.xml	6247	ghep	notes	16	not known
+171	mem-27-extra.xml	6252	ghor	notes	20	not known
+172	mem-27-extra.xml	6257	jon	notes	16	not known
+173	mem-27-extra.xml	6263	meyvaQ	notes	98	unclear
+174	mem-27-extra.xml	6263	meyvaQ	notes	112	whether
+175	mem-27-extra.xml	6270	pel	notes	19	not known
+176	mem-27-extra.xml	6279	Qa'	notes	65	not known
+177	mem-27-extra.xml	6286	rI'	notes	19	not known
+178	mem-27-extra.xml	6287	roH	notes	16	not known
+179	mem-27-extra.xml	6288	roS	notes	13	not known
+180	mem-27-extra.xml	6292	SIS	notes	13	not known
+181	mem-27-extra.xml	6295	tal	notes	19	not known
+182	mem-27-extra.xml	6305	yIghoSDo'!	hidden_notes	444	unknown
+183	mem-27-extra.xml	6307	'eD	notes	11	unknown

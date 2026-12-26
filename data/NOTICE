@@ -1,0 +1,22 @@
+lexicon.tsv is adapted from klingon-assistant-data (boQwI'), 2026.07.24b
+https://github.com/De7vID/klingon-assistant-data/tree/62007fec5d29cb13d9189cb2a406287c131bcf56
+Copyright (C) 2014 De'vID jonpIn (David Yonge-Mallo)
+Licensed under the Apache License 2.0, reproduced in LICENSE.
+
+Changes: XML converted to TSV in source order, retaining the entry name,
+part of speech with tags, source section and English gloss. Whitespace
+normalized. The extra and example sections include noncanonical material.
+No endorsement by the dictionary authors or rights holders is implied.
+
+additions.tsv is a separate set of headwords, grammatical analyses and
+short English glosses compiled using the Klingon Language Institute's
+New Klingon Words index, https://www.kli.org/about-klingon/new-klingon-words/
+The boQwI' license above applies to lexicon.tsv. It does not describe the
+KLI website. The source key kli26 identifies qepHom 2026. The key kli
+identifies earlier additions. Use the headword's first letter in the index
+to find its original entry, attribution, source and usage notes.
+
+examples.txt and review.tsv are additional extracts of the same Apache-2.0
+boQwI' snapshot as lexicon.tsv. The former deduplicates referenced Klingon
+examples. The latter indexes term matches and their source locations after
+whitespace normalization and removal of markup from internal references.
