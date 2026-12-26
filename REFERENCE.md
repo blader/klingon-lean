@@ -92,12 +92,10 @@ temporal and causal clauses, and sentence objects with `'e'`, `net` and
 `neH`. [Usage](Klingon/Usage.lean) separates phrases, marked variants
 and schematic teaching templates from regular sentences.
 
-[Examples](Examples.lean) includes positive and negative controls, inventory
-checks and generation examples. [Core](Klingon/Core.lean) preserves the
-original closed 13-root exercise under `Klingon.Core`. The public parser
-and the CLI use the larger grammar. This matters for number ambiguity.
-`Duj legh SuvwI'pu'` allows a plural reading of the unmarked object in the
-larger grammar.
+[Examples](Examples.lean) checks parsing and generation on the same grammar.
+For example, `Duj` can be singular or plural. The tests verify which
+object number the verb licenses in each of two sentences and build
+the singular reading from a generation plan.
 
 ## Audit
 
@@ -159,8 +157,10 @@ The 10 marked readings include a command with plural `yI-`. The dictionary
 as an error under standard agreement. The [2002 KLI discussion](https://www.kli.org/tlhIngan-Hol/2002/September/msg00414.html)
 quotes Marc Okrand's description of this variation among younger speakers.
 [younger_difference](Klingon/Morphology.lean#L66-L74) characterizes the exact
-change to prefix licensing. The optional rule runs in the marked recognizer.
-The standard tree parser, generator and agreement table are unchanged.
+change to prefix licensing. The [singular case](Klingon/Morphology.lean#L79-L87)
+proves both settings permit exactly the same prefixes when the grammatical
+object is third-person singular. The optional rule runs in the marked
+recognizer. The analyzer makes no inference about a speaker’s age.
 
 ## Additional evidence
 
@@ -180,7 +180,7 @@ individual clause is new. These examples informed development.
 Three of the 29 have a separate schematic reading with `--template`.
 [Outstanding cases](OUTSTANDING.md) links every record to the source and
 the decision. [DECISIONS.md](DECISIONS.md) covers all 183 indexed source
-matches in 48 groups plus the modeling and corpus questions. The 161
+matches in 48 groups plus the modeling and corpus questions. The 159
 executable checks in Examples.lean run with `lake build`.
 
 ## Limits of the formalization

@@ -1,7 +1,6 @@
 import Klingon.Context
 import Klingon.Generate
 import Klingon.Usage
-import Klingon.Core
 import Klingon.Meaning
 import Klingon.Phonology
 

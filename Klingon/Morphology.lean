@@ -76,6 +76,16 @@ theorem younger_difference (f : Frame) (p : String) :
   · rintro ⟨rfl,h⟩
     exact ⟨.inr ⟨rfl,h⟩,by simp [h]⟩
 
+/-- With a singular third-person object, both usages allow exactly the
+same prefixes, regardless of the number of people being addressed. -/
+theorem singular_object (f : Frame) (p : String) (h : f.obj = some thirdS) :
+    f.permits p true = f.permits p false := by
+  have ht : f.marker ≠ some "tI" := by
+    intro eq
+    have ho := ((tI_iff f).mp eq).2.2
+    simp [h] at ho
+  simp [Frame.permits, ht]
+
 def frames : List Frame :=
   (none :: people.map some).flatMap fun o =>
     ⟨.indefinite, none, o⟩ :: people.flatMap fun s =>

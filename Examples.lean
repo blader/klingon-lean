@@ -1,46 +1,6 @@
 import Klingon
 
 open Klingon Person
-namespace Klingon.Core
-
-private def plain : Inflection := ⟨false, false, .plain, false⟩
-
--- They (the warriors) see the ship.
-private def sighting : Clause :=
-  ⟨.nominal .warrior true, .see, some (.nominal .ship false), plain⟩
-
-example : render sighting = some ["Duj", "lulegh", "SuvwI'pu'"] := by rfl
-example : sighting ∈ parse ["Duj", "lulegh", "SuvwI'pu'"] := roundtrip _ _ rfl
-
--- No implied uniqueness. Both "I see it" and "I see them" use vI-.
-private def see (o : Person) : Clause :=
-  ⟨.implicitArg firstS, .see, some (.implicitArg o), plain⟩
-
-theorem ambiguous :
-    see thirdS ≠ see thirdP ∧
-    see thirdS ∈ parse ["vIlegh"] ∧ see thirdP ∈ parse ["vIlegh"] :=
-  ⟨by decide, roundtrip _ _ rfl, roundtrip _ _ rfl⟩
-
--- Execute the parser as well as checking its specification.
-#guard analyze "vIlegh" == [see thirdS, see thirdP]
-#guard analyze "Duj lulegh SuvwI'pu'" == [sighting]
-#guard analyze "paqmey DIlaDpu''a'" ==
-  [⟨.implicitArg firstP, .read, some (.nominal .book true), ⟨false,false,.perfective,true⟩⟩]
-#guard analyze "jIQongbe'" == [⟨.implicitArg firstS, .sleep, none, { plain with negative := true }⟩]
-#guard analyze "SoH qalegh jIH" == [⟨.pronoun firstS, .see, some (.pronoun secondS), plain⟩]
-#guard (analyze "ghopDu' vIlegh").length == 1
-#guard (analyze "bIqetlaHtaH'a'").length == 1
-
--- Bad agreement, reversed arguments, impossible valency and malformed suffixes.
-#guard analyze "Duj legh SuvwI'pu'" == []
-#guard analyze "SuvwI'pu' lulegh Duj" == []
-#guard analyze "Duj vIQong" == []
-#guard analyze "jIQongtaHpu'" == []
-#guard analyze "bIqettaHlaH" == []
-#guard analyze "jIQong'a'taH" == []
-#guard analyze "ghoppu' vIlegh" == []
-#guard analyze "jiQong" == []
-end Klingon.Core
 
 namespace Klingon.Tests
 open Language
@@ -81,10 +41,34 @@ private def sameInventory (a b : List String) :=
 private def has (r : Rule) (s : String) := (Language.analyze s).any (·.uses r)
 private def good (s : String) := Language.accepts (tokenize s)
 
+private def predicates (s : String) : List Pred :=
+  (Language.analyze s).filterMap fun t => match t.cat with
+    | .clause p => some p
+    | _ => none
+
+-- Subject and object agreement disambiguate unmarked nouns, but vI-
+-- deliberately leaves two readings even with no overt arguments.
 #guard (Language.analyze "vIlegh").length == 2
+#guard (predicates "vIlegh").any (·.frame == ⟨.ordinary, some firstS, some thirdS⟩)
+#guard (predicates "vIlegh").any (·.frame == ⟨.ordinary, some firstS, some thirdP⟩)
+#guard (predicates "Duj lulegh SuvwI'pu'").any (·.frame == ⟨.ordinary, some thirdP, some thirdS⟩)
+#guard (predicates "Duj legh SuvwI'pu'").any (·.frame == ⟨.ordinary, some thirdP, some thirdP⟩)
+#guard (predicates "paqmey DIlaDpu''a'").any fun p =>
+  p.frame == ⟨.ordinary, some firstP, some thirdP⟩ && p.mode == .question && p.aspect
+#guard (Language.analyze "jIQongbe'").any fun t => match t.meaning with
+  | .morpheme "be'" (.argumentFrame f (.sense e)) =>
+    f == ⟨.ordinary, some firstS, none⟩ && e.word == "Qong"
+  | _ => false
+#guard (predicates "SoH qalegh jIH").any fun p =>
+  p.subj.any (·.person == firstS) && p.obj.any (·.person == secondS)
+#guard (predicates "ghopDu' vIlegh").any (·.frame.obj == some thirdP)
+#guard (predicates "bIqetlaHtaH'a'").any fun p =>
+  p.mode == .question && p.aspect && p.frame.subj == some secondS
+#guard !good "SuvwI'pu' lulegh Duj"
+#guard !good "bIqettaHlaH"
 #guard has .object "Duj lulegh SuvwI'pu'"
 #guard has .subject "Duj lulegh SuvwI'pu'"
-#guard good "Duj legh SuvwI'pu'" -- unmarked plural Duj, disallowed by the old finite core
+#guard good "Duj legh SuvwI'pu'" -- Duj can be an unmarked plural
 #guard has .possess "tlhIngan Hol Dajatlh'a'?"
 #guard has .relativeSubject "Qongbogh puq vIlegh"
 #guard has .relativeObject "paq vIlaDtaHbogh nej mara"
@@ -146,10 +130,16 @@ open Phonology
 #guard (Language.analyze "jIQongchugh jIleS").any fun t =>
   match t.meaning with | .conditional .. => true | _ => false
 
-end Klingon.Tests
+private def sighting : Plan :=
+  .attach .subject
+    (.attach .object (.noun "Duj" [] .thirdS)
+      (.verb "legh" [] ⟨.ordinary,some thirdP,some thirdS⟩))
+    (.noun "SuvwI'" ["pu'"] .thirdP)
 
-namespace Klingon.Tests
-open Language
+#guard sighting.surfaces == [["Duj","lulegh","SuvwI'pu'"]]
+example {t : Tree} (h : t ∈ sighting.sentences) : t ∈ Language.parse t.tokens :=
+  generated_parses h
+
 private def whileSleeping : Plan :=
   .attach .subordinateBefore
     (.verb "Qong" ["taH","vIS"] ⟨.ordinary,some .secondS,none⟩)
@@ -165,19 +155,12 @@ private def whileSleeping : Plan :=
 #guard !good "lojmItmey yISam" && good "lojmItmey tISam"
 #guard !good "nImbuS wej maghoS" && good "nImbuS wej wIghoS"
 #guard !good "yIyoH" && good "yIyoH'eghmoH"
-end Klingon.Tests
-
-namespace Klingon.Tests
-open Language
 #guard checkTemplate "... X law' ... X puS"
 #guard checkTemplate "X neH yughmoH"
 #guard checkTemplate "...-Daq qaDor."
 #guard checkTemplate "nuqDaq 'oH ...'e'?"
 #guard !good "... X law' ... X puS"
 #guard !good "X neH yughmoH"
-end Klingon.Tests
-
-namespace Klingon.Tests
 #guard additions.length == 163
 #guard (entries.filter (·.root)).all fun e =>
   (words e.word).any fun w => w.root == e && w.spell == e.word && !(Language.categories w).isEmpty
@@ -186,10 +169,6 @@ namespace Klingon.Tests
 #guard (Language.analyze "jIqet 'ej bISop").any fun t =>
   match t.meaning with | .conjunction .. => true | _ => false
 #guard !good "jIQong. bIqet."
-end Klingon.Tests
-
-namespace Klingon.Tests
-open Language
 #guard good "nItlhDu' vIvechchuqmoH"
 #guard !good "nItlhDu' vIvechchuq"
 #guard !good "puqpu' 'ar DIlegh"
@@ -221,10 +200,6 @@ open Language
 #guard (Language.analyze "paq vIlaDbe' jIH").any fun t => match t.meaning with
   | .morpheme "be'" (.relation .subject (.relation .object ..) _) => true
   | _ => false
-end Klingon.Tests
-
-namespace Klingon.Tests
-open Language
 #guard good "vogh jIQong"
 #guard good "manga'chuq" && !good "jInga'chuq"
 #guard validVerb ["taH","jaj"] && !validVerb ["ta'","jaj"]
@@ -239,25 +214,16 @@ open Language
 #guard good "QongtaHjaj puq"
 #guard good "jIqet vaj jIDoy'"
 #guard !good "puqpu' 'ar vIlegh"
-end Klingon.Tests
-
-namespace Klingon.Tests
-open Language
 #guard good "wej Daqmey yIHeD"
 #guard checkTemplate "X 'e' Y-lu'"
 #guard checkTemplate "X net Y"
 #guard checkTemplate "B Sa A"
 #guard !good "X net Y"
-end Klingon.Tests
-
-namespace Klingon.Tests
-open Language
-
--- One sentence, two proved specifications, different answers.
-#guard (Core.analyze "Duj legh SuvwI'pu'").isEmpty
-#guard !(Language.analyze "Duj legh SuvwI'pu'").isEmpty
 
 -- The Klingon Way p. 186 and Klingon for the Galactic Traveler pp. 140–141.
+#guard classify (tokenize "lojmIt yISam.") == .sentence
+#guard classify (tokenize "lojmItmey yISam.") == .marked
+#guard classify (tokenize "lojmItmey tISam.") == .sentence
 #guard classify (tokenize "yIvoq 'ach lojmItmey yISam.") == .marked
 #guard classify (tokenize "yIvoq 'ach lojmItmey tISam.") == .sentence
 #guard classify (tokenize "jaghpu' yIHIv!") == .marked

@@ -43,4 +43,9 @@ theorem lu_iff (s o : Person) :
     agreement s (some o) = some "lu" ↔ s = thirdP ∧ o = thirdS := by
   cases s <;> cases o <;> decide
 
+/-- First-person singular vI- leaves the third-person object's number open. -/
+theorem vI_iff (s o : Person) :
+    agreement s (some o) = some "vI" ↔ s = firstS ∧ (o = thirdS ∨ o = thirdP) := by
+  cases s <;> cases o <;> decide
+
 end Klingon
