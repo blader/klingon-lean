@@ -54,6 +54,7 @@ theorem scan_iff (s : String) (ss : List (List String)) :
 def morskan : List String → String
   | c :: v :: tail =>
     let start := match c with
+      | "Q" => "H"
       | "H" => "h"
       | "tlh" => "ghl"
       | _ => c

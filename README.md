@@ -2,41 +2,90 @@
 
 A formally verified Klingon parser and sentence generator with [6,041 lexical entries](REFERENCE.md#audit). Written with Codex.
 
-The [Morskan pronunciation rules](Klingon/Pronunciation.lean#L53-L71) predict that “I beamed them aboard” and “I beamed the torpedoes aboard” sound identical.
+## Who came aboard?
 
-Change *I* to *we* and they sound different.
+In Klingon, `cha` means “torpedoes.” The pronoun `chaH` means “they” or “them” and is reserved for [beings capable of language](https://www.kli.org/duolingo/say-when-an-event-was/). In the [Morskan dialect](https://klingonska.org/piqad/), speakers drop the final `H`.
 
-![Morskan pronunciation. Both first-person singular reports sound like cha vIjolpu'. With “we,” the people get DIjolpu' and the torpedoes get wIjolpu'.](docs/morska.png)
+A Morskan transporter operator says `cha vIjolpu'`. The model predicts two possible readings.
 
-`chaH` means [“them”](https://www.kli.org/duolingo/say-when-an-event-was/) when referring to people. `cha` means [“torpedoes”](https://www.kli.org/tlhIngan-Hol/2000/November/msg00201.html). Morskan [drops the final H](https://klingonska.org/piqad/).
+- `chaH vIjolpu'` means “I beamed them aboard.”
+- `cha vIjolpu'` means “I beamed the torpedoes aboard.”
 
-However many torpedoes are on board, `cha` takes singular agreement. With *I* as the subject, the verb prefix [`vI-` covers both singular and plural objects](Klingon/Base.lean#L22-L26). With *we*, people get `DI-` and torpedoes get `wI-`.
+Change *I* to *we* and the ambiguity disappears.
+
+![Predicted Morskan pronunciation. The two reports with “I” sound identical. With “we,” the people get cha DIjolpu' and the torpedoes get cha wIjolpu'.](docs/morska.png)
+
+Klingon verb prefixes encode information about both the subject and the object. The word for torpedoes [takes singular agreement](https://www.kli.org/tlhIngan-Hol/2000/November/msg00201.html), however many are on board.
+
+With *I* as the subject, the prefix `vI-` works for either object. With *we*, the operator [has to choose](https://www.kli.org/duolingo/use-prefixes/) between `DI-` for the people and `wI-` for the torpedoes.
+
+## Nine pairs, one exception
+
+A [Lean search](docs/Morska.lean#L112-L146) grouped 2,968 single-word noun and pronoun spellings by their predicted Morskan pronunciation. Nine pairs sounded alike.
+
+In eight pairs, the two words can take the same grammatical number. For instance, `ghu` (“baby”) and `ghuH` (“alert”) can both be singular.
+
+**Only `cha` and `chaH` force different numbers.** Whenever the verb distinguishes singular from plural, it also tells you which word you heard.
+
+<details>
+<summary>All nine pairs</summary>
+
+| Without final `H` | With final `H` | Morskan pronunciation |
+| --- | --- | --- |
+| `cha` torpedoes | `chaH` they, them | `cha` |
+| `ghu` baby | `ghuH` alert | `ghu` |
+| `He` route | `HeH` edge | `he` |
+| `Hu` zoo | `HuH` slime | `hu` |
+| `jo` resources | `joH` lord, lady | `jo` |
+| `po` morning | `poH` period of time | `po` |
+| `QI` bridge | `QIH` damage | `HI` |
+| `tI` vegetation | `tIH` ray | `tI` |
+| `ya` tactical officer | `yaH` duty station | `ya` |
+
+The table gives one gloss per spelling. The search includes all eligible noun senses. In Morskan, syllable-initial `H` becomes `h`, and syllable-initial `Q` becomes `H`.
+
+</details>
+
+## Which way are the torpedoes going?
+
+Keep the verb [`ghoS` (“approach”)](https://www.kli.org/tlhIngan-Hol/2004/January/msg00295.html) fixed. “We approach them” and “We approach the torpedoes” sound different. Reverse the direction and “They approach us” sounds exactly like “The torpedoes approach us.”
+
+With *you* instead of *we*, the pattern flips.
+
+| Sentence | People | Torpedoes | Distinct? |
+| --- | --- | --- | --- |
+| We approach … | `cha DIghoS` | `cha wIghoS` | Yes |
+| … approach us | `nughoS cha` | `nughoS cha` | No |
+| You approach … | `cha DaghoS` | `cha DaghoS` | No |
+| … approach you | `nIghoS cha` | `DughoS cha` | Yes |
+
+*You* means one person here. Address the whole crew and the last row [merges again](docs/Morska.lean#L232-L239).
+
+Under [standard agreement](https://klingonska.org/dict/tables.html), the verb tells you what’s being approached only if the subject is *we* or *they*. It tells you what’s approaching only if the object is *you* (singular) or *him/her/it*.
+
+**No choice of person and number works in both directions.**
 
 ```lean
-theorem beamed :
-    spoken ["chaH", "vIjolpu'"] = spoken ["cha", "vIjolpu'"] ∧
-    spoken ["chaH", "DIjolpu'"] ≠ spoken ["cha", "wIjolpu'"] := by
-  decide
+theorem never_both (p : Person) :
+    ¬(distinguishesObjects p = true ∧ distinguishesSubjects p = true) := by
+  cases p <;> decide
 ```
 
-Of the [192 pairings](docs/Morska.lean#L64-L76) between the lexicon’s 24 inherently plural entries and eight personal pronouns, only `cha` and `chaH` match. The [proof](docs/Morska.lean#L20-L40) assumes the pronoun is spoken aloud and leaves out stress and context.
+The [proof](docs/Morska.lean#L148-L163) checks all six possibilities for the other participant. It uses only the agreement rules. A [second theorem](docs/Morska.lean#L173-L200) shows that for any verb stem the model can pronounce in both directions, at least one direction has a shared pronunciation.
+
+The [dictionary test](docs/Morska.lean#L202-L211) checked the pattern on 834 transitive verb stems. All 834 passed.
 
 ## Beam them up
 
-The standard [transporter](https://www.kli.org/tlhIngan-Hol/2007/November/msg00247.html) commands are `chaH tIjol` for people and `cha yIjol` for torpedoes. Even on Morska, the first syllable of the verb distinguishes them.
+Standard Klingon gives a transporter operator two distinct orders, `chaH tIjol` for people and `cha yIjol` for torpedoes. Even after the `H` disappears, the [verb](https://www.kli.org/tlhIngan-Hol/2007/November/msg00247.html) still distinguishes them.
 
 Some younger Klingons also use `yI-` for plural objects. In [*Klingon for the Galactic Traveler*, pp. 140–141](https://www.kli.org/tlhIngan-Hol/2002/September/msg00414.html), Marc Okrand explains that an inherently plural noun still tells the listener there’s more than one. His example is `cha`.
 
-```lean
-def Frame.permits (f : Frame) (p : String) (younger : Bool) : Bool :=
-  f.marker == some p || (younger && p == "yI" && f.marker == some "tI")
-```
+If a speaker combines [both features](docs/Morska.lean#L44-L62), either order can come out as `cha yIjol`. Okrand’s point about the plural still holds. The uncertainty is about what to beam aboard.
 
-For a speaker who combines [that usage with the Morskan accent](docs/Morska.lean#L44-L62), “Beam them up” and “Beam up the torpedoes” can both come out as `cha yIjol`. Either way, there’s more than one.
+## Reproduce the results
 
-## Reproduce the result
-
-Requires [Elan](https://github.com/leanprover/elan). The project pins Lean 4.19.0 and uses only the standard library.
+With [Elan](https://github.com/leanprover/elan) installed, run the following. The project pins Lean 4.19.0 and uses only the standard library.
 
 ```sh
 git clone https://github.com/blader/klingon-lean.git
@@ -45,12 +94,28 @@ lake build
 lake env lean --run docs/Morska.lean
 ```
 
-The last command checks the proofs and prints all six subject forms. The [same effect](docs/Morska.lean#L104-L110) occurs with `legh` (“see”).
+The last command checks the proofs and prints all nine pairs and the full set of sentence comparisons.
+
+<details>
+<summary>How the examples were found and what the results cover</summary>
+
+A Python search for spellings differing by a final `H` first turned up `cha` and `chaH`. The Lean search starts with the full set of 2,981 distinct single-word spellings tagged as nouns, including pronouns and excluding hypothetical entries. It groups them by sound before checking grammatical number. Thirteen spellings fall outside the regular syllable rules. The program lists them.
+
+The examples are predictions from combining published rules. They keep the noun or pronoun explicit, use ordinary agreement for statements, and compare sound sequences without stress or conversational context. The command example assumes that a speaker uses both the regional pronunciation and the younger speakers’ prefix. Whether a listener would actually misunderstand the order is a question for speakers.
+
+The verb scan uses single-word entries tagged `t` or `t_c`, with duplicates and hypothetical entries removed. It checks pronunciation after prefixing. The [parser and generator checks](docs/Morska.lean#L213-L239) also verify the intended roles in the approach examples.
+
+</details>
 
 ## More examples
 
 <details>
 <summary>Support for younger Klingons</summary>
+
+```lean
+def Frame.permits (f : Frame) (p : String) (younger : Bool) : Bool :=
+  f.marker == some p || (younger && p == "yI" && f.marker == some "tI")
+```
 
 > yIvoq 'ach lojmItmey yISam.
 >
