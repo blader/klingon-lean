@@ -47,12 +47,7 @@ theorem order_iff (xs : Tokens) (c : Cat) :
 /-- Morskan copulas allow an unmarked nominal subject. Input is in
 standard orthography so dialectal sound changes remain independent. -/
 def morskanGrammar : Grammar Cat := {recognizer with
-  join := fun a b =>
-    match a,b with
-    | .clause p, .np n =>
-      if p.copula && n.role == "" then recognizer.join a (.np {n with role := "'e'"})
-      else recognizer.join a b
-    | _,_ => recognizer.join a b}
+  join := fun a b => bareSubject a b ++ recognizer.join a b}
 
 /-- A preceding utterance may supply the propositional object of the
 following sentence. The stored reading must be licensed by the parser. -/

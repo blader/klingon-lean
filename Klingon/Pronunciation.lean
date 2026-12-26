@@ -21,7 +21,7 @@ theorem syllables_complete (ss : List (List String))
     | c :: v :: rest =>
       have bound := coda_length rest (by
         simp [validSyllable] at ok
-        exact ok.2)
+        exact ok.1.2)
       simp only [List.flatten_cons, List.length_append, List.length_cons] at enough
       cases fuel with
       | zero => omega

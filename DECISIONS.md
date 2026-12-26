@@ -20,7 +20,7 @@ I give a specific attestation priority over a broad rule for that construction. 
 | 2,15,39,46,159,160 | Which plural follows a sex, creature, or generic referent? | Implemented. Permit speech-capable and general plurals for the ambiguous nouns. Permit body-part agreement for latlh when it stands for body parts. Ordinary body terms require the body tag for -Du'. |
 | 16,153 | Is De'chel an independent adverb? | Implemented. Its attested function and dictionary label justify adverbial use. Keep the unabbreviated construction too. |
 | 26 | What does ghuS imply without an object? | Interpretation. Supply torpedoes only as a defeasible contextual default. The parser leaves the object implicit. |
-| 29,32,51,52 | Does a reporting verb take the quotation as a direct object? Does ja' take the addressee? Can maq omit 'e'? | Implemented in part. Allow direct quotation with speech predicates and ordinary argument agreement for a stated addressee. Do not require lu- solely because there is a quotation. Keep maq outside the exception until the isolated example is clarified. |
+| 29,32,51,52 | Does a reporting verb take the quotation as a direct object? Does ja' take the addressee? Can maq omit 'e'? | Implemented in part. Allow direct quotation with jatlh, ja', jang and tlhob, and ordinary argument agreement for a stated addressee. With jatlh the prefix never agrees with the quotation. Do not require lu- solely because there is a quotation. Keep maq outside the exception until the isolated example is clarified. |
 | 33 | Which participant is included by postverbal je? | Open. Preserve focus without assigning it uniquely to subject or object. Context selects the reading. |
 | 35,36,37 | Does jolbogh change who is transported? | Retain ordinary argument direction. The translation alone cannot license a new passive rule. |
 | 40,43,47,66,77,114,115,118 | Can leD, lIb, lol, natlh, pet, tew or tIr modify a noun? | Implemented. Use the individual sense's quality tag, including the slang quality sense of natlh. Keep untagged lIb available only in the marked analysis. No general conversion of intransitives to adjectives. |
@@ -86,7 +86,7 @@ The ordinary corpus, the fragment recognizer, the marked grammar and templates h
 | Does nImbuS wej maghoS override agreement? | No. The source flags the prefix. Keep wIghoS as the standard correction. |
 | Should an X or ellipsis be a valid noun in text? | Only the template checker may supply missing categories. It handles the comparative, X neH yughmoH, a missing locative, and an omitted topic. Ordinary punctuation stripping can still leave a grammatical fragment. |
 | Are incomplete phrases or nonstandard readings proof of sentence recognition? | No. Preserve their distinct result classes, even when an utterance works conversationally. |
-| Should register relax every construction? | No. Track omitted lu-, informal indefinite ability, stative commands, archaic -vIS, mixed-person coordination and nonfinal ghap separately. These analyses do not assert speaker approval. |
+| Should register relax every construction? | No. Track omitted lu-, informal indefinite ability, stative commands, archaic -vIS, mixed-person coordination, a conjunction before the last noun, regional and poetic noun suffixes, -ghach on a bare verb, relative clauses with no head noun, playful comparatives, bare subjects of “to be” and 'e' with a verb of saying separately. These analyses do not assert speaker approval. |
 | Are all forms of clipped speech recoverable? | No. Restore possible imperative frames only where a verb survives. A bare object such as a target requires context to infer the missing action. |
 | Does Morskan pronunciation determine a unique standard spelling? | No. Final H deletion is many-to-one. Compute forward spellings. Allow unmarked subjects of copulas on standard-spelled input. Other dialect changes require separate evidence. |
 | Can an idiom be translated by composing its words? | Display attested idiom, proverb and archaic senses alongside literal parses. Exact lookup is not a proof of productive syntax or an inference about paraphrases. |
@@ -95,6 +95,38 @@ The ordinary corpus, the fragment recognizer, the marked grammar and templates h
 | Are location, ability to speak, animacy and verb selection derivable from spelling? | No. Respect sense tags and explicit exceptions. Do not infer real-world facts from a syntactic reading. New names need lexical evidence. |
 | Do spelling collisions force one gloss? | No. The generator deduplicates surfaces separately. A lexical sense, a productive derivative, and a name can share a spelling. |
 | Does formal correctness imply all Klingon speakers agree? | No. The parser, generator and sound analyzer quantify over the encoded rules. The source makes no exhaustive claim about every acceptable expression, dialect, utterance context or interpretation. |
+
+## Rulings from Okrand's texts
+
+These come from *The Klingon Dictionary* (TKD), *Klingon for the Galactic Traveler* (KGT), HolQeD interviews and newsgroup posts, read in the [Klingonska Akademien archive](https://klingonska.org/canon/). [Examples.lean](Examples.lean) tests each one.
+
+| Question | Decision | Source |
+|---|---|---|
+| How is a state commanded? | With -moH or -choH. Allow yItaD and petaD, “don't move”, as idioms. Bare commands such as yIpIv stay marked. | KGT pp. 20, 117 |
+| Can -be' appear in a command? | Only inside a cause, as in HIleghbe'moH. It never means “don't”. | TKD 4.3, qep'a' 24 (2017) |
+| Can ghuS take -rup? | No. | TKD 4.2.2 |
+| Which nouns refuse -Daq? | naDev, Dat and pa' “there”. pa' “room” takes it. | TKD 3.3.5 |
+| Can body parts take -mey? | Marked. TKD says poets do it. | TKD 3.3.2 |
+| Can location nouns take possessive suffixes? | Marked for 'em, bIng, Dung, retlh, tlhop and joj, since only the Sakrej region does it. The compass nouns take them everywhere. | KGT p. 24, HolQeD 8:4 |
+| Can a pronoun possess a noun? | Only to locate something, as in jIH 'em, “behind me”. | TKD 5.1, KGT p. 24 |
+| Which pronouns fit which nouns in “to be”? | ghaH and chaH for beings that can speak, 'oH and bIH for the rest. A noun with a plural suffix needs a plural pronoun. Names and nouns the dictionary leaves unclear fit both. | TKD 3.3.2, 5.1 |
+| Do numbers act as nouns? | Yes, including multiword numbers. After a noun they label it: DuS wa', “tube number 1”. A noun is counted once. | TKD 5.2 |
+| Which verbs need a plural subject? | nIb, rap, paw' and nga'chuq. Okrand thought quq did too, but *paq'batlh* uses it with a singular, so it is not enforced. | HolQeD 7:4 |
+| Which verbs introduce a quotation? | jatlh, ja', jang and tlhob. Exclude ghel. | TKD 6.2.5, HolQeD 7:4, *Power Klingon* |
+| Can 'e' stand for reported speech? | Marked. TKD bars it with verbs of saying. Asked about indirect quotation, Okrand said “It could.” | TKD 6.2.5, HolQeD 7:4 |
+| Where does qar'a' go? | Before or after the subject. | TKD addendum 6.4, KGT p. 34 |
+| Can HoQ describe a noun? | Yes, against the dictionary's plain intransitive tag. | HolQeD 12:3 |
+| Can wa'DIch precede what it describes? | As an adverb, “first”. As an ordinal it follows the noun. | SkyBox card S15 |
+| Can a relative clause stand without a noun? | Marked. One attested case, Dajatlhbogh. | *Star Trek: Klingon* (1996) |
+| Can other opposites replace law' and puS? | Marked. When one opposite is valued more, it must come first. | KGT pp. 178–180 |
+| Can a syllable end in ow or uw? | No. | TKD 1.2 |
+
+Open questions the texts did not settle:
+
+- TKD only suspects that -oy takes a glottal stop after a vowel, so the parser does not require one.
+- No source found says whether two quality verbs can describe one noun. The parser allows it.
+- HIleghbe'moH is the only example given of a command with -be'. Limiting the pattern to -moH is an inference.
+- 'urISva' (a ship in *Star Trek VI*) and navHablI' (“fax”, in HolQeD 5:2) are not in the dictionary snapshot and were not added.
 
 ## Additional example investigations
 
@@ -116,7 +148,7 @@ Numbers in this table are **line numbers in [examples.txt](data/examples.txt)**,
 | 145,168,501,512 | Can a second clause begin with ghIq or vaj without 'ej? | Yes. Parse consecutive clauses with these adverbial signals. Do not turn the adverb itself into a conjunction. |
 | 153,451,570,626 | Do poetic juxtapositions, a comparison by emphasis or consecutive predicates license arbitrary bare concatenation? | No. Preserve individual clauses. The poetic grouping, line breaks and inferred links remain open without a general grammar of the construction. |
 | 196,438 | Should a hyphen between labels and values be a syntactic operator? | No. These are captions or price displays. Retain their notation and avoid inferring verbal predication. |
-| 215,277,316,539,604 | How are names, quotations and vocatives distinguished? | Allow a known name beside a second-person predicate and a comma-delimited address. Unmarked common-noun address, unfamiliar DI'qar and the nickname jIm remain ambiguous. Preserve the existing verb sense of jIm. |
+| 215,277,316,539,604 | How are names, quotations and vocatives distinguished? | Allow a known name beside a second-person predicate and a comma-delimited address. Without a comma, allow common-noun address only for endearments and before a command with a first-person object. Unfamiliar DI'qar and the nickname jIm remain ambiguous. Preserve the existing verb sense of jIm. |
 | 221,670 | Can numerals be written using decimal digits? | Recognize decimal numerals. Do not infer a missing beneficiary or monetary unit in a price caption. A following numeral is not automatically an indirect object. |
 | 325,573 | Are slashes and parenthesized suffixes pronounced? | No. These record alternatives. Read vIlo' and vItuQ separately and treat -mey as optional in the printed example. The parser does not silently expand all editorial markup. |
 | 351 | Can -Ha' follow -rup? | Keep -Ha' immediately after the stem. The problematic example alone is insufficient to generalize the order. |

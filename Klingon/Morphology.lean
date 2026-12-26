@@ -139,8 +139,13 @@ theorem while_continuous (xs : List String) (h : validVerb xs = true)
 -- The database labels chuD (a fellow group member) with an unqualified noun tag.
 def speaking (e : Entry) := e.has "being" || e.has "name" || ["chuD","Dep","latlh","vay'","Hoch"].contains e.word || e.has "epithet"
 
+/-- TKD 3.3.5: these are locative already and never take -Daq. The second pa' is
+"there". The first is "room", which does take it. -/
+def locative (e : Entry) := ["naDev", "Dat"].contains e.word || (e.word == "pa'" && e.has "2")
+
 def validNoun (e : Entry) (xs : List String) : Bool :=
   ordered nounSlots xs &&
+  (!xs.contains "Daq" || !locative e) &&
   (!xs.contains "pu'" || speaking e) &&
   (!xs.contains "Du'" || e.has "body" || e.word == "latlh") &&
   (!(xs.any ["wI'", "ma'", "lI'", "ra'"].contains) || speaking e) &&
@@ -151,13 +156,28 @@ theorem body_plural (e : Entry) (xs : List String)
   simp [validNoun, hd] at h
   exact h.1.1.2
 
-def transitive (e : Entry) := !(e.has "i" || e.has "i_c" || e.has "is")
+/-- A verb that can describe a noun. The source tags HoQ as plain intransitive,
+but HolQeD 12:3 says it goes wherever quv does and gives Duy HoQ. -/
+def quality (e : Entry) := e.has "is" || (e.pos == "v" && e.word == "HoQ")
+
+def transitive (e : Entry) := !(e.has "i" || e.has "i_c" || quality e)
+
+/-- HolQeD 7:4 and KGT p. 157: the subjects are the things that match or collide. -/
+def collective := ["nga'chuq", "nIb", "rap", "paw'"]
+
+/-- -be' may not mean "don't", but it may negate what the listener is to bring about,
+as in HIleghbe'moH, "make me not see" (Saarbrücken qepHom'a' 2017). -/
+def commandable (xs : List String) : Bool :=
+  !xs.contains "be'" || (xs.reverse.takeWhile (· != "be'")).contains "moH"
 
 def licensed (f : Frame) (e : Entry) (xs : List String) : Bool :=
-  (e.word != "nga'chuq" || f.subj.any Person.plural || xs.contains "moH" || xs.contains "lu'") &&
+  (!collective.contains e.word || f.subj.any Person.plural || xs.contains "moH" || xs.contains "lu'") &&
   (xs.contains "lu'" == (f.voice == .indefinite)) &&
-  (f.voice != .imperative || (!xs.contains "be'" && !xs.any verbSlots[8]!.contains &&
-    (!e.has "is" || xs.contains "moH"))) &&
+  -- A state is commanded as a change, with -moH (KGT p. 117) or -choH (KGT p. 20).
+  -- yItaD, "don't move", is an idiom (KGT p. 117).
+  (f.voice != .imperative || (commandable xs && !xs.any verbSlots[8]!.contains &&
+    (!quality e || xs.contains "moH" || xs.contains "choH" || e.word == "taD"))) &&
+  (e.word != "ghuS" || !xs.contains "rup") && -- TKD 4.2.2
   (!xs.contains "chuq" || (f.subj.any Person.plural && f.obj.isNone) ||
     (xs.contains "moH" && f.obj.any Person.plural)) &&
   (!xs.contains "'egh" || f.obj.isNone) &&
@@ -184,6 +204,16 @@ def Word.spell (w : Word) : String :=
 
 def Word.nominalized (w : Word) := w.vs.any ["wI'", "ghach"].contains
 
+/-- Nouns that locate one thing relative to another. The second tlhop is a public area. -/
+def area (e : Entry) := e.pos == "n" && !e.has "2" &&
+  ["Dung", "bIng", "retlh", "tlhop", "'em", "joj"].contains e.word
+
+/-- Outside standard speech: -mey on a body part is poetic (TKD 3.3.2), and
+"my behind-area" for "behind me" belongs to the Sakrej region (KGT p. 24). -/
+def Word.unusual (w : Word) : Bool :=
+  (w.root.has "body" && w.ns.contains "mey") ||
+  (area w.root && w.ns.any ["wIj","wI'","maj","ma'","lIj","lI'","raj","ra'","Daj","chaj"].contains)
+
 private def verbWords (p : String) (e : Entry) (tail : String) : List Word := Id.run do
   let mut result := []
   for (v,n) in (("",tail) :: cuts tail) do
@@ -192,7 +222,7 @@ private def verbWords (p : String) (e : Entry) (tail : String) : List Word := Id
       if !validVerb vs then continue
       let derived := vs.any ["wI'", "ghach"].contains
       if derived && p != "" then continue
-      if !derived && n != "" && !e.has "is" then continue
+      if !derived && n != "" && !quality e then continue
       for ns in segment nounSuffixes n do
         if derived then
           if !ordered nounSlots ns || ns.contains "Du'" then continue

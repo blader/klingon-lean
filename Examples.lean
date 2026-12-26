@@ -230,4 +230,131 @@ private def whileSleeping : Plan :=
 #guard classify (tokenize "jaghpu' tIHIv!") == .sentence
 #guard classify (tokenize "jagh yIHIv!") == .sentence
 #guard classify (tokenize "lojmItmey yIQong!") == .unknown
+
+/-! Forms that Marc Okrand's texts rule in or out, by source. Each line is his own
+example or a short sentence built to the rule he states there. TKD is The Klingon
+Dictionary and KGT is Klingon for the Galactic Traveler. Numbers are sections in TKD,
+pages in KGT and issues of HolQeD. -/
+
+private def attested : List (String × List String) := [
+  ("TKD 3.3.2", ["yaSpu' maH", "yaS maH", "puqmey vIlegh", "cha yIghuS"]),
+  ("TKD 3.3.5", ["pa'Daq jIHtaH", "DujDaq ghoStaH"]),
+  ("TKD 4.2.1", ["yIja''egh"]),
+  ("TKD 4.2.5", ["Daqawlu'", "wIqIplu'", "naDev puqpu' lutu'lu'", "Soplu'"]),
+  ("TKD 4.4", ["wa'maH yIHmey lI'be' vIlegh", "Dujmey tInqu' vIlegh"]),
+  ("TKD 6.2.3", ["qIppu'bogh yaS vIlegh", "yaS qIppu'bogh puq vIlegh"]),
+  ("TKD 6.4", ["nuqDaq So'taH yaS"]),
+  ("TKD addendum 6.4", ["De' Sov qar'a' HoD", "De' Sov HoD qar'a'"]),
+  ("KGT p. 34", ["qarDaSnganpu' HIvpu' qar'a' tlhInganpu'"]),
+  ("KGT p. 20", ["yIjotchoH"]),
+  ("TKD phrase list", ["yItamchoH"]),
+  ("KGT p. 117", ["yItuj'eghmoH", "yItaD", "petaD", "yItaD'eghmoH"]),
+  ("qep'a' 24 (2017)", ["HIleghbe'moH"]),
+  ("TKD 5.2", ["mulegh cha'", "wa' yIHoH", "cha'maH loS vIlegh", "mulegh wa'maH cha'",
+    "DuS wa' yIchu'", "DuS wa'maH cha' yIchu'", "vaghSanID wejvatlh loSmaH Soch puq vIlegh"]),
+  ("HolQeD 8.4", ["vagh SanID ben buDbe' wamwI'pu'", "'evwIj vIlegh", "jIH chan vIlegh"]),
+  ("startrek.klingon, June 1997", ["wejHu' po jIQong", "DaHjaj po jIQong", "jajvam po jIQong",
+    "tlhIngan jIH jIjatlh", "jatlh tlhIngan jIH", "tlhIngan Hol bIjatlh", "tIqwIj Sa'angnIS"]),
+  ("TKD 5.4", ["qama' vIqIppu' neH"]),
+  ("TKD 5.6", ["torgh HIghoS", "lu' qaH"]),
+  ("KGT p. 196", ["luq joHwI'"]),
+  ("Star Trek III", ["luq, joHwI'"]),
+  ("KGT p. 199", ["loDnal HIghoS", "parmaqqay HIghoS", "SoSoy jIghung"]),
+  ("TKD addendum 6.7", ["HaqwI''e' DaH yISam"]),
+  ("TKD addendum 6.8", ["yaSvaD taj nobpu' qama'", "chaHvaD Soj qem yaS"]),
+  ("TKD 6.2.5", ["qaja'pu' HIqaghQo'", "HIqaghQo' qaja'pu'"]),
+  ("Hallmark", ["nob SaSuqpu'"]),
+  ("KGT p. 24", ["jIH 'em vIlegh", "chaH bIng vIlegh"]),
+  ("HolQeD 7.4", ["bIQtIqDaq jIjaH", "bIQtIqDaq vIjaH", "bIQtIq vIjaH", "pa'Daq vI'el",
+    "DujDaq vIpaw", "nIb HIvje'vam HIvje'vetlh je", "SoHDaq Sum raS"]),
+  ("HolQeD 12.3", ["Duy HoQ vIlegh", "SuvwI' HoQ vIlegh"]),
+  ("TKD 6.3", ["puqpu' chaH qama'pu''e'", "pa'DajDaq ghaHtaH la''e'"]),
+  ("KGT p. 152", ["Ho' ghaH HoD'e'"]),
+  ("KGT p. 178", ["paghlogh jegh tlhIngan SuvwI'", "Hochlogh no' yIquvmoH"]),
+  ("KGT p. 177", ["pIpyuS pach HochDIch DaSoppu'"]),
+  ("TKD 6.2.4", ["ja'chuqmeH rojHom neH jagh la'"]),
+  ("Conversational Klingon", ["naDevvo' yIghoS"])]
+
+private def ruledOut : List (String × List String) := [
+  ("TKD 3.3.2", ["puqpu' SoH", "tlhonmey vIlegh", "qammey vIlegh", "Dujpu' vIlegh",
+    "ray'mey vIlegh", "cha tIghuS", "yaSpu' SoH"]),
+  ("TKD 3.3.4", ["DujwI' vIlegh"]),
+  ("TKD 3.3.5", ["naDevDaq jIHtaH", "DatDaq jIHtaH"]),
+  ("TKD 3.4", ["mulegh jaghvaD puq"]),
+  ("TKD 4.1.1", ["SoH vIlegh"]),
+  ("KGT p. 170", ["DuHIv SuvwI'pu'"]),
+  ("TKD 4.2.1", ["jIqIpchuq", "vIqIp'egh"]),
+  ("TKD 4.2.2", ["cha yIghuSrup"]),
+  ("KGT p. 180", ["maSopbejnIS"]),
+  ("KGT p. 181", ["maSoprupnIS", "jagh jonlaHlu'"]),
+  ("TKD 4.2.5", ["jIleghlu'", "maleghlu'", "qaleghlu'", "muleghlu'", "yaS vIleghlu'"]),
+  ("TKD 4.2.9", ["SutlhvIS maHIv"]),
+  ("TKD addendum 4.2.9", ["jaghpu'lI' DaghIjpu'jaj"]),
+  ("TKD 4.3", ["yIja'be'", "choja'Qo'vIp", "jIQongtaHHa'"]),
+  ("TKD 4.4", ["vengDaq tIn vIlegh", "veng tInpu' vIlegh", "Dujmey tInchoH vIlegh"]),
+  ("KGT p. 163", ["He Qom vIghoS"]),
+  ("TKD 5.1", ["SoH Duj vIlegh", "mughIj SoH ghop", "Dujmey chaH nuHmey'e'",
+    "puqpu' bIH qama'pu''e'"]),
+  ("TKD 5.2", ["wa' puqpu' vIlegh", "cha'maH wa'maH puq vIlegh"]),
+  ("TKD 6.2.3", ["yaS qIppu' puq vIlegh"]),
+  ("TKD 5.3", ["je DeS 'uS vIlegh", "DeS 'uS 'ej vIlegh", "jIQong ghap bIQong"]),
+  ("KGT p. 139", ["DeS je 'uS vIlegh"]),
+  ("TKD addendum 6.7", ["yaS bong vIHoHpu'"]),
+  ("TKD 5.4", ["yaS vIHoHpu' bong"]),
+  ("TKD addendum 5.4", ["jay' qaStaH nuq"]),
+  ("TKD 6.1", ["vIleghpu' pa'Daq", "yaSpu' yIHoH"]),
+  ("TKD 6.2.4", ["maleng maQuchmeH"]),
+  ("TKD 6.2.5", ["qama'pu' DIHoH 'e' DISov", "jIQong 'e' vISovpu'", "qama'pu' DIHoH net vISov",
+    "jIQong 'e' vIneH", "qalegh vIneHpu'", "jIQong 'e' qaja'pu'", "jIQong 'e' vIjatlh"]),
+  ("HolQeD 7.4", ["jIQong vIghel", "raS vISum", "bIQtIq jIjaH", "yuQ jIleng", "jIpaw'", "bInIb"]),
+  ("TKD 6.3", ["tlhIngan ghaH qama'"]),
+  ("TKD 6.4", ["nuq Dalegh'a'", "Haw'pu' yaSpu' 'ar", "Haw'pu' ghorgh yaS"]),
+  ("KGT p. 117", ["yItuj"]),
+  ("KGT p. 24", ["'emwIj vIlegh", "bIngchaj vIlegh", "retlhwIjDaq yIba'"]),
+  ("HolQeD 3.3", ["tlhutlhghach vIlegh"]),
+  ("startrek.klingon, June 1997", ["jIghung vIjatlh"]),
+  ("TKD addendum 6.8", ["taj SoHvaD nobpu' qama'"]),
+  ("qep'a' 24 (2017)", ["yIleghbe'moHbe'"])]
+
+#guard attested.all fun (_, lines) => lines.all good
+#guard ruledOut.all fun (_, lines) => lines.all (!good ·)
+
+-- Each of these is acceptable only through a homonym. puS is "be few" and "sight a gun",
+-- jIH is "I" and "viewing screen", and cha'DIch is "second" and a duelist's second.
+#guard ["la' jaq law' yaS puS", "la' jaq law' yaS tIn puS", "la' jaq puS yaS jaq law'"].all
+  fun s => good s && !has .contrast s
+#guard (Language.analyze "jIH Dalegh").all fun t => match t.cat with
+  | .clause p => p.obj.any (·.kind == .noun)
+  | _ => false
+#guard good "cha'DIch meb vIlegh" && !has .ordinal "cha'DIch meb vIlegh"
+
+-- Understood, but poetic, regional, playful or otherwise nonstandard.
+#guard ["tlhonmey vIlegh", "'emwIj vIlegh", "retlhwIjDaq yIba'", "Dajatlhbogh vIyajlaHbe'",
+  "tlhutlhghach vIlegh", "jIQong 'e' vIjatlh", "wa' romuluSngan HIv tlhInganpu'",
+  "'etlh je taj vIlegh", "tlhIngan ghaH qama'", "tlhInganpu' ghap romuluSnganpu' vIlegh"].all
+  fun s => classify (tokenize s) == .marked
+
+-- KGT pp. 178-180: opposites in place of law' and puS. When one opposite is valued
+-- more, the order is fixed.
+private def playful (s : String) :=
+  !has .contrast s && (Chart.parse markedGrammar (tokenize s)).any Cat.complete
+#guard ["tlhIngan yoH HoS verengan yoH puj", "tlhIngan yoH HoS Hoch yoH puj",
+  "tlhIngan yoH pIv verengan yoH rop", "tlhIngan yoH Daj verengan yoH qetlh",
+  "tlhIngan yoH jen verengan yoH 'eS", "tlhIngan yoH 'eS verengan yoH jen",
+  "tlhIngan yoH ghegh verengan yoH Hab", "tlhIngan yoH Hab verengan yoH ghegh",
+  "tlhIngan yoH Qatlh verengan yoH ngeD"].all playful
+#guard !playful "tlhIngan yoH puj verengan yoH HoS" && !playful "tlhIngan yoH HoS verengan tIn puj"
+
+-- Numbers. The value survives into the meaning.
+#guard (Chart.parse recognizer (tokenize "vagh SanID")).contains (.numeral 5000 false)
+#guard (Language.analyze "cha'maH loS vIlegh").any fun t => match t.meaning with
+  | .argumentFrame .. => false
+  | m => (reprStr m).splitOn "Meaning.number 24" |>.length |> (· > 1)
+#guard has .numbering "DuS wa'maH cha' yIchu'" && has .quantity "cha' DuS tIchu'"
+#guard good "SaD law' nuvpu' vIlegh" && good "vaghmaH QaS yInob"
+#guard ["latlh je", "wejHu' po", "jabbI'ID pItlh"].all fun s => classify (tokenize s) == .phrase
+
+-- TKD 1.2: "No words in Klingon have ow or uw."
+#guard ["bow","tuw","bow'","tuw'"].all fun s => (scan s).isEmpty
+#guard ["baw","tIw","may'","bargh"].all fun s => (scan s).length == 1
 end Klingon.Tests

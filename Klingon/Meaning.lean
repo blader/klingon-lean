@@ -55,7 +55,11 @@ def Tree.meaning : Tree → Meaning
     let b := right.meaning
     match r with
     | .numberSum =>
-      if let .numeral n ord := c then .number n ord else .relation r a b
+      match c, left.cat, right.cat with
+      | .numeral n ord, _, _ => .number n ord
+      | _, .numeral x _, .numeral y _ => .number (x+y) false
+      | _, .numeral x _, .power y => .number (x*y) false
+      | _, _, _ => .relation r a b
     | .subject => bindArgument r b a
     | .object | .recipient | .sentenceObject | .want => bindArgument r a b
     | .connect => b

@@ -15,8 +15,11 @@ def vowels := ["a","e","I","o","u"]
 def consonants := alphabet.filter (!vowels.contains ·)
 def codas := [[]] ++ consonants.map (fun c => [c]) ++ [["w","'"],["y","'"],["r","gh"]]
 
+/-- TKD 1.2: no Klingon word has ow or uw. -/
+def clash (v : String) (coda : List String) := ["o","u"].contains v && coda.head? == some "w"
+
 def validSyllable : List String → Bool
-  | c :: v :: rest => consonants.contains c && vowels.contains v && codas.contains rest
+  | c :: v :: rest => consonants.contains c && vowels.contains v && codas.contains rest && !clash v rest
   | _ => false
 
 /-- The onset and nucleus consume two letters even for an open syllable. -/

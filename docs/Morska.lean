@@ -70,7 +70,9 @@ def pairs := plurals.flatMap fun n => pronouns.filterMap fun p =>
 #guard plurals.length == 24 && pronouns.length == 8
 #guard (plurals ++ pronouns).all fun e =>
   (spoken (tokenize e.word)).all (fun xs => xs.length == 1)
-#guard plurals.all fun e => (nounCats {pre := "", root := e}) == [.np {person := thirdS}]
+#guard plurals.all fun e => match nounCats {pre := "", root := e} with
+  | [.np n] => n.person == thirdS && n.kind == .collective
+  | _ => false
 #guard pairs == [("cha", "chaH")]
 #guard personal.lookup "chaH" == some thirdP
 

@@ -8,8 +8,13 @@ def personName : Person → String
 
 def label (x : String) := (x.splitOn ".").getLast?.getD x
 
+def nounName (n : Nom) := s!"NP {personName n.person} {n.role}".trim
+
 def catName : Cat → String
-  | .np n => s!"NP {personName n.person} {n.role}".trim
+  | .np n => nounName n
+  | .address n => s!"address {nounName n}"
+  | .conjoined n link => s!"{nounName n} {link}"
+  | .toast o s => s!"toast {nounName o}, {nounName s}"
   | .clause p =>
     let subj := (p.frame.subj.map personName).getD "indef"
     let obj := (p.frame.obj.map personName).getD "none"

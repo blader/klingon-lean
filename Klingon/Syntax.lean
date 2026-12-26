@@ -4,11 +4,20 @@ import Klingon.Morphology
 namespace Klingon.Language
 open Person Chart
 
+inductive Kind where
+  | noun | pronoun | number | area
+  | collective -- inherently plural, with singular agreement (TKD 3.3.2)
+  deriving Repr, DecidableEq, BEq
+
 structure Nom where
   person : Person
   role : String := ""
   wh : Bool := false
   pluralSuffix : Bool := false
+  kind : Kind := .noun
+  /-- Whether it can use language. `none` if the word alone does not settle it. -/
+  speaks : Option Bool := none
+  counted : Bool := false
   deriving Repr, DecidableEq, BEq
 
 def Nom.argument (n : Nom) := n.role == "" || n.role == "'e'"
@@ -42,21 +51,38 @@ structure Pred where
   obj : Option Nom := none
   subj : Option Nom := none
   saturated : Bool := false
+  tagged : Bool := false
   deriving Repr, DecidableEq, BEq
 
 def Pred.closed (p : Pred) := {p with saturated := true}
 
-def Pred.bare (p : Pred) := !p.saturated && p.obj.isNone && p.subj.isNone
+def Pred.bare (p : Pred) := !p.saturated && !p.tagged && p.obj.isNone && p.subj.isNone
 
-def Pred.speech (p : Pred) := ["jatlh", "ja'", "jang", "ghel", "tlhob"].contains p.root
+/-- Verbs that introduce exact words. HolQeD 7:4 gives jatlh and ja'. Power Klingon
+also uses jang and tlhob. No source uses ghel. -/
+def Pred.speech (p : Pred) := ["jatlh", "ja'", "jang", "tlhob"].contains p.root
+
+/-- The object of jatlh is the speech itself, so with a quotation the prefix shows
+no object, or the hearer (Okrand, startrek.klingon, June 1997). -/
+def Pred.quotes (p : Pred) := p.speech &&
+  !(p.root == "jatlh" && p.frame.obj.any [thirdS, thirdP].contains)
+
+/-- ghaH and chaH stand for beings that can speak, 'oH and bIH for everything else. -/
+def Pred.refersTo (p : Pred) (n : Nom) : Bool :=
+  match n.speaks with
+  | some true => !["'oH", "bIH"].contains p.root
+  | some false => !["ghaH", "chaH"].contains p.root
+  | none => true
 
 def Pred.takes (p : Pred) (n : Nom) : Bool :=
   p.bare && !(p.mode == .question && n.wh) && (p.mode == .relative || n.argument || (p.copula && n.role == "Daq")) &&
-  (p.copula || p.frame.obj == some n.person)
+  -- TKD 3.3.2: a noun with a plural suffix needs a plural pronoun.
+  (if p.copula then n.role == "Daq" || !n.pluralSuffix || p.frame.subj.any Person.plural
+   else p.frame.obj == some n.person)
 
 def Pred.subjectOK (p : Pred) (n : Nom) : Bool :=
   !p.saturated && p.subj.isNone && !(p.mode == .question && n.wh) && p.frame.subj == some n.person &&
-  (if p.copula then n.role == "'e'" else p.mode == .relative || n.argument)
+  (if p.copula then n.role == "'e'" && p.refersTo n else p.mode == .relative || n.argument)
 
 structure Scale where
   stem : String
@@ -73,10 +99,10 @@ inductive Cat where
   | np (n : Nom)
   | clause (p : Pred)
   | modifier (stem role : String)
-  | adverb | finalAdv | focus | interjection | whAdverb | whCopula
+  | adverb | finalAdv | focus | also | interjection | whAdverb | whCopula
   | pause | paused (p : Pred) | address (n : Nom)
   | coordinate | tagQuestion | accomplished | both | paired (p : Pred) | discourse (mode : Mode)
-  | numeral (value : Nat) (ordinal : Bool)
+  | numeral (value : Nat) (ordinal : Bool) | power (value : Nat)
   | timeUnit | countQuestion | interval | relativeTime | day | days | spanEnd
   | direction | distance | properName | follow | nextEvent (p : Pred)
   | minBound | maxBound | minDay | maxDay
@@ -97,6 +123,18 @@ def Cat.complete : Cat → Bool
 
 def nounRole (w : Word) := (w.ns.find? nounSlots[4]!.contains).getD ""
 
+def nounKind (e : Entry) : Kind :=
+  if e.has "pro" then .pronoun else if e.has "num" then .number
+  else if area e || ["chan","'ev","tIng"].contains e.word then .area
+  else if e.has "inhpl" then .collective else .noun
+
+def canSpeak (w : Word) : Option Bool :=
+  let e := w.root
+  if e.has "pro" then some (!["'oH","bIH"].contains e.word)
+  else if e.has "being" || e.has "epithet" then some true
+  else if w.nominalized || speaking e || e.has "num" || e.has "slang" || e.pos == "ques" then none
+  else some false
+
 def nounCats (w : Word) : List Cat :=
   let e := w.root
   let role := nounRole w
@@ -106,12 +144,14 @@ def nounCats (w : Word) : List Cat :=
     else if e.has "plural" || w.ns.any nounSlots[1]!.contains then [thirdP]
     else if e.has "inhpl" || e.has "name" || e.pos == "ques" then [thirdS]
     else [thirdS, thirdP] -- unmarked number
-  persons.map fun p => .np ⟨p,role,e.pos == "ques",w.ns.any nounSlots[1]!.contains⟩
+  persons.map fun p => .np {
+    person := p, role, wh := e.pos == "ques", pluralSuffix := w.ns.any nounSlots[1]!.contains,
+    kind := nounKind e, speaks := canSpeak w}
 
 def verbCats (w : Word) (younger := false) : List Cat := Id.run do
   let e := w.root
   let mut cs := []
-  if w.pre == "" && e.has "is" && w.vs.all ["be'", "qu'", "Ha'"].contains then
+  if w.pre == "" && quality e && w.vs.all ["be'", "qu'", "Ha'"].contains then
     cs := .modifier e.word (nounRole w) :: cs
   if w.ns != [] then return cs
   for f in frames do
@@ -135,7 +175,10 @@ def categories (w : Word) : List Cat := Id.run do
   if e.has "pro" && ["'e'", "net"].contains s then
     return if w.ns == [] then [.complement (s == "net")] else []
   if e.pos == "n" || e.has "epithet" || ["nuq", "'Iv"].contains s then
-    let mut cs := if w.vs == [] then nounCats w else []
+    let mut cs := if w.vs == [] && !w.unusual then nounCats w else []
+    -- SoSoy jIghung, "Mommy, I'm hungry" (KGT p. 199).
+    if nounRole w == "" && (w.ns.contains "oy" || ["SoSoy","vavoy"].contains s) then
+      cs := .address {person := thirdS, speaks := some true} :: cs
     if e.has "epithet" && w.ns.isEmpty then cs := .interjection :: cs
     if ["jaj", "po", "ram", "pem", "DIS", "jar", "Hogh", "rep", "tup"].contains s &&
        w.ns.any ["vam", "vetlh"].contains then cs := .adverb :: cs
@@ -159,17 +202,21 @@ def categories (w : Word) : List Cat := Id.run do
     if s == "'aqroS" then cs := .maxBound :: cs
     if ["naDev","vogh", "'opleS", "'opHu'", "pa'", "Dat", "DaHjaj", "wa'Hu'", "wa'leS", "vaj", "ramvam",
         "jajvam", "po", "ram", "pem", "Hochlogh"].contains s then cs := .adverb :: cs
+    -- "The first Klingon ships seen" is wa'DIch tlhIngan Dujmey luleghlu'pu'bogh
+    -- (SkyBox card S15). As an ordinal wa'DIch would follow the noun.
+    if s == "wa'DIch" then cs := .adverb :: cs
     if ["Hu'", "leS", "ben", "nem", "wen", "waQ", "rep", "tup", "jaj", "DIS", "jar", "Hogh"].contains s then cs := .timeUnit :: cs
     if ["Qapla'", "quv", "petaQ", "taHqeq", "toDSaH", "yIntagh"].contains s then
       cs := .interjection :: cs
     return cs
   if e.pos == "conj" then
-    if s == "je" then return [.nounLink s, .focus, .both]
+    if s == "je" then return [.nounLink s, .both]
     if ["joq", "ghap"].contains s then return [.nounLink s]
     return [.sentenceLink s]
   if e.pos == "adv" then
     if ["vaj","ghIq"].contains s then return [.adverb,.follow]
     if s == "jay'" then return [.finalAdv]
+    if s == "je" then return [.also]
     if ["neH","neHHa'"].contains s then return [.focus]
     return [.adverb]
   if e.pos == "ques" then return [if s == "'ar" then .countQuestion else .whAdverb]
@@ -188,10 +235,16 @@ def factors : List (String × Nat) :=
   powers.flatMap fun (x,m) => powers.filterMap fun (y,n) =>
     if y == "" || (m > 1 && n > m) then some (x++y,m*n) else none
 
+/-- TKD 5.2: a number can stand alone as a noun. -/
+def numberNoun (n : Nat) : List Cat :=
+  (if n == 1 then [thirdS] else [thirdS, thirdP]).map fun p => .np {person := p, kind := .number}
+
 def numeric (s : String) : List Cat := Id.run do
   let mut cs := []
   if let some n := s.toNat? then
-    return [.numeral n false,.np ⟨thirdS,"",false,false⟩]
+    return .numeral n false :: numberNoun n
+  -- HolQeD 8:4 writes vagh SanID as two words.
+  if let some n := powers.lookup s then if n ≥ 100 then cs := [.power n]
   if s.contains '-' then
     let values := (s.splitOn "-DoD-").map (·.splitOn "-")
     if values.length ≤ 2 && values.all (fun group =>
@@ -207,7 +260,11 @@ def numeric (s : String) : List Cat := Id.run do
         if k == 0 && m != 1 then continue
         if ending == "" || ending == "DIch" then
           cs := .numeral (k*m) (ending != "") :: cs
-        else cs := .adverb :: cs
+          if ending == "" && (lookup s).isEmpty then cs := numberNoun (k*m) ++ cs
+        else
+          cs := .adverb :: cs
+          -- Like wa'Hu', these are nouns too: wejHu' po, "morning three days ago".
+          if ending != "logh" && (lookup s).isEmpty then cs := .np {person := thirdS} :: cs
   return cs
 
 inductive Rule where
@@ -215,7 +272,7 @@ inductive Rule where
   | nounConjunction | listEnd | listMember | sentenceConjunction | connect
   | adverbial | oblique | topic | focus | subordinateBefore | subordinateAfter
   | purpose | nounPurpose | complementizer | sentenceObject | want | quotation
-  | quantity | ordinal | count | numberSum | time | comparative | standard | contrast
+  | quantity | ordinal | numbering | count | numberSum | time | comparative | standard | contrast
   | exclamation | toastArgs | toastWish | toastSubject | recipient | pronounQuestion
   | bearing | questionTag | absoluteCompletion | pause | sequence | vocative | discourseLink
   deriving Repr, DecidableEq, BEq
@@ -237,6 +294,13 @@ def joinedPerson (a b : Person) : Person :=
   else if [secondS, secondP].contains a || [secondS, secondP].contains b then secondP
   else thirdP
 
+/-- Two coordinated nouns act as one plural. -/
+def joined (a b : Nom) : Nom := {b with
+  person := joinedPerson a.person b.person
+  kind := if a.kind == b.kind then b.kind
+    else if a.kind == .pronoun || b.kind == .pronoun then .pronoun else .noun
+  speaks := if a.speaks == b.speaks then b.speaks else none}
+
 def combineClauses (a b : Pred) : Productions := Id.run do
   let mut out := []
   if a.mode == .dependent then out := (.subordinateBefore, Cat.clause b.closed) :: out
@@ -245,8 +309,8 @@ def combineClauses (a b : Pred) : Productions := Id.run do
   if a.mode.free && b.root == "neH" && b.obj.isNone && b.frame.obj == some thirdS && !b.aspect then
     out := (.want, .clause b.closed) :: out
   if a.mode.free && b.mode.free then
-    if a.speech then out := (.quotation, .clause a.closed) :: out
-    if b.speech then out := (.quotation, .clause b.closed) :: out
+    if a.quotes then out := (.quotation, .clause a.closed) :: out
+    if b.quotes then out := (.quotation, .clause b.closed) :: out
   return out
 
 /-- Prefix trick: an overt third-person theme and a first/second-person beneficiary. -/
@@ -254,11 +318,15 @@ def recipientOK (n : Nom) (p : Pred) :=
   p.bare && n.argument && [thirdS, thirdP].contains n.person &&
   p.frame.obj.any [firstS,firstP,secondS,secondP].contains &&
   ["nob", "jatlh", "ja'", "'ang", "ngeH", "ghItlh", "je'", "qem", "lab", "tlhob",
-   "ghojmoH", "much", "chup", "lan", "Del", "chaw'"].contains p.root
+   "ghojmoH", "much", "chup", "lan", "Del", "chaw'", "Suq"].contains p.root
 
 def questionPred : Pred :=
   {frame := ⟨.ordinary, some thirdS, none⟩, root := "nuq/'Iv", mode := .question,
    copula := true, saturated := true}
+
+def compared (quality : String) : Cat :=
+  .clause {frame := ⟨.ordinary, some thirdS, none⟩, root := quality, mode := .statement,
+           saturated := true}
 
 def nextPlace (n : Nat) := (List.range n.repr.length).foldl (fun acc _ => acc * 10) 1
 
@@ -289,13 +357,21 @@ def combine (l r : Cat) : Productions := Id.run do
       out := (.toastSubject, .clause {p.closed with subj := some n}) :: out
     if n.role == "'e'" then out := (.topic, .clause p.closed) :: out
     if !n.argument then out := (.oblique, .clause p.closed) :: out
+    -- loDnal HIghoS, "husband, come here" (KGT p. 199). The prefix already supplies
+    -- the object, so the noun can only be the person addressed.
+    if p.mode == .order && p.bare && n.role == "" && n.kind == .noun && n.speaks == some true &&
+       p.frame.obj.any [firstS,firstP].contains &&
+       p.frame.subj == some (if n.person == thirdP then secondP else secondS) then
+      out := (.vocative, .clause p.closed) :: out
     return out
   | .np n, .whCopula | .whCopula, .np n =>
     if n.argument then return [(.pronounQuestion, .clause questionPred)]
   | .whAdverb, .clause p =>
     if p.mode != .question then return project .adverbial p.closed
   | .clause p, .tagQuestion =>
-    if p.mode == .statement then return [(.questionTag, .clause {p.closed with mode := .question})]
+    -- TKD 6.4: the subject may come before or after qar'a'.
+    if p.mode == .statement then
+      return [(.questionTag, .clause {p with mode := .question, tagged := true})]
   | .clause p, .accomplished =>
     if p.mode == .statement then return [(.absoluteCompletion, .clause p.closed)]
   | .clause p, .pause => return [(.pause, .paused p), (.pause, .clause p.closed)]
@@ -312,23 +388,36 @@ def combine (l r : Cat) : Productions := Id.run do
   | .clause a, .clause b => return combineClauses a b
   | .np a, .np b =>
     let mut out := []
-    if a.role == "" then out := [(.possess, Cat.np b)]
+    if a.role == "" then
+      if b.kind == .number then
+        -- TKD 5.2: DuS wa', "tube number 1", but wa' DuS, "one tube".
+        if a.kind == .noun then out := [(.numbering, Cat.np {a with role := b.role})]
+      -- TKD 5.1: pronouns do not possess, except to locate, as in jIH 'em, "behind me".
+      else if a.kind != .number && b.kind != .pronoun && (a.kind != .pronoun || b.kind == .area) then
+        out := [(.possess, Cat.np b)]
     if a.argument && b.argument then out := (.toastArgs, .toast a b) :: out
     return out
   | .toast o s, .clause p =>
     if p.mode == .wish && p.takes o && p.subjectOK s then
       return [(.toastWish, .clause {p.closed with obj := some o, subj := some s})]
   | .np a, .modifier _ role =>
-    if a.role == "" then return [(.adjective, .np {a with role})]
+    -- SaD law' nuvpu', "thousands of people" (paq'batlh), can count a noun.
+    if a.role == "" then
+      let kind := if a.kind == .number then .noun else a.kind
+      return [(.adjective, .np {a with role, kind})]
   | .np a, .nounLink link => return [(.listEnd, .conjoined a link)]
   | .np a, .conjoined b link =>
     if a.role == b.role then
-      let n := {b with person := joinedPerson a.person b.person}
+      let n := joined a b
       let out := [(Rule.nounConjunction, Cat.np n), (.listMember, .conjoined n link)]
       return if link == "je" then out else (.nounConjunction, .np b) :: out
   | .sentenceLink _, .clause p =>
     return [(.connect, .connected p.mode), (.discourseLink, .discourse p.mode)]
   | .interjection, .pause => return [(.pause, .interjection)]
+  -- lu' qaH, "yes, sir" (TKD 5.6). luq, joHwI' has the pause.
+  | .interjection, .np n =>
+    if n.role == "" && n.kind == .noun && n.speaks != some false then
+      return [(.vocative, .interjection)]
   | .adverb, .pause => return [(.pause, .adverb)]
   | .clause p, .connected m =>
     if p.mode == m || (p.mode.free && m.free) then return project .sentenceConjunction p.closed
@@ -337,22 +426,28 @@ def combine (l r : Cat) : Productions := Id.run do
   | .clause p, .both => return [(.listEnd, .paired p)]
   | .clause p, .paired q =>
     if p.mode.free && q.mode.free then return [(.sentenceConjunction, .clause p.closed)]
-  | .clause p, .focus => return [(.focus, .clause p)]
+  | .clause p, .focus | .clause p, .also => return [(.focus, .clause p)]
   | .clause p, .finalAdv => return [(.focus, .clause p.closed)]
   | .clause p, .complement ind =>
     if p.mode.free then return [(.complementizer, .previous ind)]
   | .previous ind, .clause p =>
-    if p.obj.isNone && p.frame.obj == some thirdS && !p.aspect && !["neH","Da"].contains p.root &&
+    if p.obj.isNone && p.frame.obj == some thirdS && !p.aspect && !["neH","Da","jatlh","ja'"].contains p.root &&
        (!ind || (p.frame.subj == some thirdS && p.subj.isNone)) then
       return [(.sentenceObject, .clause p.closed)]
   | .numeral k false, .np n =>
-    if n.person == (if k == 1 then thirdS else thirdP) then return [(.quantity, .np n)]
+    if n.kind != .number && !n.counted && n.person == (if k == 1 || n.kind == .collective then thirdS else thirdP) then
+      return [(.quantity, .np {n with counted := true})]
   | .np n, .numeral _ true => return [(.ordinal, .np n)]
   | .np n, .coordinate => return [(.bearing, .np n)]
   | .np n, .countQuestion =>
     if !n.pluralSuffix then return [(.count, .np {n with wh := true})]
   | .numeral a false, .numeral b ord =>
-    if b > 0 && a ≥ 10 && b < a && (a % nextPlace b) == 0 then return [(.numberSum, .numeral (a+b) ord)]
+    if b > 0 && a ≥ 10 && b < a && (a % nextPlace b) == 0 then
+      let total := Cat.numeral (a+b) ord
+      return (total :: if ord then [] else numberNoun (a+b)).map (Rule.numberSum, ·)
+  | .numeral a false, .power b =>
+    if 1 ≤ a && a ≤ 9 then
+      return (Cat.numeral (a*b) false :: numberNoun (a*b)).map (Rule.numberSum, ·)
   | .interval, .relativeTime => return [(.time, .relativeTime)]
   | .numeral _ false, .relativeTime => return [(.time, .adverb)]
   | .minBound, .day => return [(.time, .minDay)]
@@ -366,9 +461,7 @@ def combine (l r : Cat) : Productions := Id.run do
   | .np n, .degree stem more =>
     if n.argument then return [(.standard, .comparison stem more)]
   | .comparison a x, .comparison b y =>
-    if a == b && x.matches y then
-      return [(.contrast, .clause {frame := ⟨.ordinary, some thirdS, none⟩,
-                                     root := a, mode := .statement, saturated := true})]
+    if a == b && x.matches y then return [(.contrast, compared a)]
   | .interjection, .clause p | .clause p, .interjection =>
     return [(.exclamation, .clause p.closed)]
   | _, _ => pure ()

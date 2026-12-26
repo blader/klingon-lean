@@ -1,6 +1,6 @@
 # Outstanding example records
 
-These are the 29 strings outside the sentence, phrase and marked grammars in the additional audit. Three have schematic readings in the separate template checker. Each entry links to the full source example and records the chosen treatment. The base audit has two separate exceptions in [the decision register](DECISIONS.md).
+These are the 30 strings outside the sentence, phrase and marked grammars in the additional audit. Three have schematic readings in the separate template checker. Each entry links to the full source example and records the chosen treatment. The base audit has two separate exceptions in [the decision register](DECISIONS.md).
 
 | Line | First words | Decision |
 |---|---|---|
@@ -13,11 +13,12 @@ These are the 29 strings outside the sentence, phrase and marked grammars in the
 | [177](data/examples.txt#L177) | `Quj wa'DIch MONOPOLY Huch nav qa' tlhIngan …` | GO, Chance, Community Chest and MONOPOLY require explicitly licensed foreign names or a quotation analysis. Do not turn unknown spellings into unrestricted nouns. |
 | [191](data/examples.txt#L191) | `Sachuq A B` | A and B are variables. The ordinary noun coordinator is absent, so the paired subject remains schematic. |
 | [196](data/examples.txt#L196) | `Segh - bI'rel tlharghDuj` | These are captions or price displays. Retain their notation and avoid inferring verbal predication. |
-| [215](data/examples.txt#L215) | `SuvwI'pu' Hem boghIjlu''a'` | Allow a known name beside a second-person predicate and a comma-delimited address. Unmarked common-noun address, unfamiliar DI'qar and the nickname jIm remain ambiguous. Preserve the existing verb sense of jIm. |
+| [206](data/examples.txt#L206) | `Suchbogh ghaH qeylIS luQoy` | The relative clause belongs to the locatives in the previous line of *paq'batlh*. [HolQeD 4:2](https://klingonska.org/canon/1995-06-holqed-04-2-a.txt) says only a subject or object can head one. An earlier parse read ghaH qeylIS as a possessive. |
+| [215](data/examples.txt#L215) | `SuvwI'pu' Hem boghIjlu''a'` | Allow a known name beside a second-person predicate and a comma-delimited address. Without a comma, allow common-noun address only for endearments and before a command with a first-person object. Unfamiliar DI'qar and the nickname jIm remain ambiguous. Preserve the existing verb sense of jIm. |
 | [217](data/examples.txt#L217) | `X 'e' Y-lu'` | Schematic reading available with --template. Keep the symbols out of ordinary vocabulary. |
 | [218](data/examples.txt#L218) | `X net Y` | Schematic reading available with --template. Keep the symbols out of ordinary vocabulary. |
-| [277](data/examples.txt#L277) | `chobelHa'moH, DI'qar. SajlIj 'oHbe' quvwIj'e'.` | Allow a known name beside a second-person predicate and a comma-delimited address. Unmarked common-noun address, unfamiliar DI'qar and the nickname jIm remain ambiguous. Preserve the existing verb sense of jIm. |
-| [316](data/examples.txt#L316) | `jIm 'uch QoQDaj.` | Allow a known name beside a second-person predicate and a comma-delimited address. Unmarked common-noun address, unfamiliar DI'qar and the nickname jIm remain ambiguous. Preserve the existing verb sense of jIm. |
+| [277](data/examples.txt#L277) | `chobelHa'moH, DI'qar. SajlIj 'oHbe' quvwIj'e'.` | Allow a known name beside a second-person predicate and a comma-delimited address. Without a comma, allow common-noun address only for endearments and before a command with a first-person object. Unfamiliar DI'qar and the nickname jIm remain ambiguous. Preserve the existing verb sense of jIm. |
+| [316](data/examples.txt#L316) | `jIm 'uch QoQDaj.` | Allow a known name beside a second-person predicate and a comma-delimited address. Without a comma, allow common-noun address only for endearments and before a command with a first-person object. Unfamiliar DI'qar and the nickname jIm remain ambiguous. Preserve the existing verb sense of jIm. |
 | [325](data/examples.txt#L325) | `jIwuH; 'etlh waq vIlo'/vItuQ.` | These record alternatives. Read vIlo' and vItuQ separately and treat -mey as optional in the printed example. The parser does not silently expand all editorial markup. |
 | [347](data/examples.txt#L347) | `juHqo'Daq vaS'a' tu'lu'. ngoch luchermeH 'ej wo' …` | Retain the conservative restriction. The evidence includes -taH and -ta' on matrix predicates. A general exemption would also admit the negative controls. The exact distribution remains open. |
 | [351](data/examples.txt#L351) | `lI'qu' tlhIngan may' taj. not Hub'eghrupHa' lo'wI'. …` | Keep -Ha' immediately after the stem. The problematic example alone is insufficient to generalize the order. |

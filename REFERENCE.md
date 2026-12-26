@@ -85,7 +85,7 @@ predicate depends on the interpretation.
 
 [Syntax](Klingon/Syntax.lean) implements object–verb–subject order, omitted
 arguments and unmarked plurals, attributive verbs, possessive phrases,
-noun and sentence coordination, numbers, time expressions, verbal pronouns,
+noun and sentence coordination, address, numbers, time expressions, verbal pronouns,
 topic and oblique marking, questions, wishes, toasts, indirect objects,
 comparatives, quotations, relative heads, purpose clauses, conditionals,
 temporal and causal clauses, and sentence objects with `'e'`, `net` and
@@ -173,15 +173,24 @@ individual clause is new. These examples informed development.
 | Additional record classification | Count |
 | --- | ---: |
 | Complete sentence readings | 616 |
-| Phrases | 85 |
+| Phrases | 84 |
 | Marked usage | 3 |
-| Outside those grammars | 29 |
+| Outside those grammars | 30 |
 
-Three of the 29 have a separate schematic reading with `--template`.
+Three of the 30 have a separate schematic reading with `--template`.
 [Outstanding cases](OUTSTANDING.md) links every record to the source and
 the decision. [DECISIONS.md](DECISIONS.md) covers all 183 indexed source
-matches in 48 groups plus the modeling and corpus questions. The 159
+matches in 48 groups plus the modeling and corpus questions. The 174
 executable checks in Examples.lean run with `lake build`.
+
+## Checked against Okrand's texts
+
+A corpus of good sentences cannot show what the grammar wrongly accepts.
+[Examples](Examples.lean) also holds 76 sentences that Marc Okrand's
+books, interviews and posts allow and 75 that they rule out, each with its
+source. The grammar agrees with all 151. The list was used to correct the
+grammar, so it is a regression test and not an estimate of accuracy.
+[DECISIONS.md](DECISIONS.md#rulings-from-okrands-texts) explains the choices.
 
 ## Limits of the formalization
 

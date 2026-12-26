@@ -22,8 +22,10 @@ def Plan.generate : Plan → List Tree
   | .noun stem endings person =>
     (lookup stem).flatMap fun e =>
       let w : Word := {pre := "", root := e, ns := endings}
-      let c : Cat := .np ⟨person,nounRole w,e.pos == "ques",endings.any nounSlots[1]!.contains⟩
-      (leaves (Atom.lexical w).tokens).filter (pickWord w c)
+      (leaves (Atom.lexical w).tokens).filter fun t =>
+        match t.cat with
+        | .np n => n.person == person && pickWord w t.cat t
+        | _ => false
   | .verb stem endings frame =>
     frame.marker.toList.flatMap fun p =>
       (lookup stem).flatMap fun e =>
