@@ -150,4 +150,10 @@ theorem accepts_iff (xs : Tokens) : accepts xs = true ↔ ∃ t, t ∈ parse xs 
   · rintro ⟨t,h,ok⟩
     exact ⟨t.cat, recognize_derivation h, ok⟩
 
+/-- Klingon text that carries a proof that the grammar accepts it.
+`native_decide` runs the compiled parser, so the proof trusts Lean's compiler. -/
+structure Sentence where
+  text : String
+  ok : accepts (tokenize text) = true
+
 end Klingon.Language

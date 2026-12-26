@@ -2,6 +2,38 @@
 
 A formally verified Klingon parser and sentence generator with [6,041 lexical entries](REFERENCE.md#audit). Written with Codex.
 
+## A message to the Klingon homeworld
+
+In April 2010, a [radio telescope in the Netherlands](https://web.archive.org/web/2012/http://www.u-theopera.org/official-invitation-sent-to-qo%E2%80%99nos) beamed an invitation to the Klingon homeworld. A Klingon opera was about to open in The Hague. Marc Okrand, who created the language, translated the invitation and [recorded it](https://klingonska.org/canon/mtk.html).
+
+One line says “The name of the opera is *’u’*.”
+
+```lean
+example : Sentence := ⟨"'u' 'oH ghe'naQ pong", by native_decide⟩
+```
+
+```text
+error: tactic 'native_decide' evaluated that the proposition
+  accepts (tokenize "'u' 'oH ghe'naQ pong") = true
+is false
+```
+
+The next line, “*’u’* will be the first authentic battle opera performed on our planet,” fails the same way.
+
+Standard Klingon marks the subject of “to be” with `-'e'`. Both lines leave it off. With the suffix, both compile.
+
+```lean
+example : Sentence := ⟨"'u' 'oH ghe'naQ pong'e'", by native_decide⟩
+```
+
+Both lines are grammatical as they stand in Morskan, a regional dialect that doesn’t use `-'e'` there (*Klingon for the Galactic Traveler*, p. 23). On the next page, Okrand says some speakers of the standard dialect “criticize speakers of the Morskan dialect for sloppiness.” He adds, “The critics are wrong.”
+
+The parser was run on 2,674 distinct lines from an [archive of Okrand’s Klingon](https://klingonska.org/canon/) and the dictionary’s examples. Only two others fail the standard grammar and pass the Morskan one. One is `Dujvetlh 'oH nuq`, “What ship is that?” The officer at the Morska listening post says it in [*Star Trek VI*](https://klingonska.org/canon/1991-12-03-st6.txt).
+
+A member of the Klingon mailing list [noticed the missing suffix](https://www.kli.org/tlhIngan-Hol/2010/July/msg00071.html) in July 2010. The [German Klingon wiki](https://klingon.wiki/De/NachrichtNachKronos) says Okrand left it off by accident, under time pressure.
+
+[docs/Homeworld.lean](docs/Homeworld.lean) checks the whole message. Every other sentence in it compiles, with Okrand’s name spelled `marq 'oqranD`. The comparison covers grammar, not pronunciation.
+
 ## Your mother has a smooth forehead
 
 `Hab SoSlI' Quch` is a [classic Klingon insult](https://github.com/De7vID/klingon-assistant-data/blob/62007fec5d29cb13d9189cb2a406287c131bcf56/mem-05-H.xml#L98). Klingons have ridged foreheads.
@@ -40,7 +72,7 @@ error: tactic 'native_decide' evaluated that the proposition
 is false
 ```
 
-That is the official Klingon for “Live long and prosper.” Marc Okrand, who created the language, translated it for the [*Radio Times* in August 1996](https://klingonska.org/canon/1996-08-rt.txt).
+That is the official Klingon for “Live long and prosper.” Okrand translated it for the [*Radio Times* in August 1996](https://klingonska.org/canon/1996-08-rt.txt).
 
 The problem is the last word. In Klingon, a command to *be* something generally needs extra suffixes. You tell someone to make themselves prosperous, with `-'egh` (“oneself”) and `-moH` (“cause”). Okrand published [that rule](https://klingonska.org/dict/suffix.html) in 1997, on page 117 of *Klingon for the Galactic Traveler*. He also tells people to *become* something, with `-choH`, as in `yIjotchoH`, “Calm down!” (p. 20). `yIchep` has neither.
 
@@ -76,11 +108,12 @@ With [Elan](https://github.com/leanprover/elan) installed, run the following. Th
 git clone https://github.com/blader/klingon-lean.git
 cd klingon-lean
 lake build
+lake env lean docs/Homeworld.lean
 lake env lean docs/Mother.lean
 lake env lean docs/Prosper.lean
 ```
 
-No output from the last two commands means every check passed. `native_decide` runs the compiled parser, so those checks trust Lean’s compiler as well as its kernel.
+No output from the last three commands means every check passed. `native_decide` runs the compiled parser, so those checks trust Lean’s compiler as well as its kernel.
 
 ## More examples
 

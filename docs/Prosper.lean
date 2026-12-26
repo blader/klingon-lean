@@ -11,12 +11,6 @@ commands a change of state with -choH, as in yIjotchoH, "Calm down!" (p. 20).
 namespace Prosper
 open Klingon Klingon.Language
 
-/-- Klingon text that carries a proof that the grammar accepts it.
-`native_decide` runs the compiled parser, so the proof trusts Lean's compiler. -/
-structure Sentence where
-  text : String
-  ok : accepts (tokenize text) = true
-
 /-- error: tactic 'native_decide' evaluated that the proposition
   accepts (tokenize "yIn nI' yISIQ 'ej yIchep") = true
 is false -/
