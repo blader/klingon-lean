@@ -1,31 +1,31 @@
 # Klingon in Lean 4
 
-I asked Codex to formalize Klingon in Lean.
+A formally verified Klingon parser and sentence generator with [6,041 lexical entries](REFERENCE.md#audit). Written with Codex.
 
-We ended up adding [support for younger Klingons](Klingon/Morphology.lean#L48-L51).
+## Support for younger Klingons
 
 ```lean
 def Frame.permits (f : Frame) (p : String) (younger : Bool) : Bool :=
   f.marker == some p || (younger && p == "yI" && f.marker == some "tI")
 ```
 
-This came up because of a line on page 186 of *The Klingon Way*, by Marc Okrand, the linguist who invented Klingon.
-
 > yIvoq 'ach lojmItmey yISam.
 >
 > Trust, but locate the doors.
+>
+> Marc Okrand, *The Klingon Way*, p. 186
 
-The parser rejected it. The [dictionary editor](https://github.com/De7vID/klingon-assistant-data/blob/62007fec5d29cb13d9189cb2a406287c131bcf56/mem-20-y.xml#L6164-L6207) agreed. There’s more than one door, so the last word should be `tISam`.
+The [dictionary](https://github.com/De7vID/klingon-assistant-data/blob/62007fec5d29cb13d9189cb2a406287c131bcf56/mem-20-y.xml#L6164-L6207) flags `yISam` as an error. The object, `lojmItmey` (doors), is plural. Standard Klingon requires `tISam`.
 
-In September 2002, someone on the [Klingon mailing list](https://www.kli.org/tlhIngan-Hol/2002/September/msg00414.html) asked about this exact sentence. The reply pointed to pages 140–141 of *Klingon for the Galactic Traveler*, also by Marc Okrand. Some younger Klingons use `yI-` for plural objects. Their elders consider it a mistake.
+In *Klingon for the Galactic Traveler*, [pp. 140–141](https://www.kli.org/tlhIngan-Hol/2002/September/msg00414.html), Okrand records this exact usage among younger Klingons.
 
-We now have a [machine-checked proof](Klingon/Morphology.lean#L79-L87) that if there’s only one door, the age of the Klingon is irrelevant.
+For a single door, [the speaker’s age is provably irrelevant](Klingon/Morphology.lean#L79-L87).
 
-![The yI- command to locate one door works in both settings. With plural lojmItmey, the same prefix is accepted only when younger is true.](docs/doors.png)
+![Both settings accept lojmIt yISam, “Locate the door.” Only younger = true accepts lojmItmey yISam, “Locate the doors.”](docs/doors.png)
 
-## Try it
+## Usage
 
-With [Elan](https://github.com/leanprover/elan) installed, run this in a terminal.
+Requires [Elan](https://github.com/leanprover/elan). The project pins Lean 4.19.0 and uses only the standard library.
 
 ```sh
 git clone https://github.com/blader/klingon-lean.git
@@ -40,28 +40,22 @@ lojmItmey yISam  marked
 lojmItmey tISam  sentence
 ```
 
-`sentence` means the standard grammar accepts it. `marked` means it takes a variant rule. You can send one person or a whole crew to look for the doors. [That part makes no difference.](Klingon/Morphology.lean#L66-L77)
+`marked` means the sentence requires a variant rule. The other two follow standard Klingon grammar.
 
-## How many ships do you see?
+## Object agreement
 
-![One ship for Duj lulegh SuvwI'pu', meaning the warriors see the ship. Three ships for Duj legh SuvwI'pu', meaning the warriors see the ships. Only the verb changes.](docs/ships.png)
+![Duj lulegh SuvwI'pu' means the warriors see the ship. Duj legh SuvwI'pu' means the warriors see the ships.](docs/ships.png)
 
-The noun `Duj` stays exactly the same. Take two letters off the verb and you get a fleet.
-
-Klingon lets you leave the plural ending off a noun. With a plural subject like “the warriors,” [`lu-` on the verb](Klingon/Base.lean#L38-L44) tells you they see one ship. In standard Klingon, dropping the prefix here means they see more than one.
+The noun `Duj` can mean “ship” or “ships.” When the subject is plural, as it is here, the [prefix `lu-`](Klingon/Base.lean#L38-L44) on the verb marks a singular object.
 
 ```sh
 lake env lean --run Main.lean "Duj lulegh SuvwI'pu'. Duj legh SuvwI'pu'."
 ```
 
-Watch the object change from `O=3sg` to `O=3pl`. You’ll also see two ways to get a warrior. The dictionary lists `SuvwI'` as a noun. The grammar can build it from `Suv` (“fight”) and `-wI'` (“one who does”).
+The parser can look up `SuvwI'` (“warrior”) directly or derive it from `Suv` (“fight”) and `-wI'` (“one who does”).
 
-## What Lean checks
+## Proofs
 
-The [parser](Klingon/Language.lean#L86-L96) finds every reading allowed by the grammar, and every reading it returns satisfies the grammar. Take any parse tree, throw away the internal categories and keep just the words and rule names. Lean proves the [generator can reconstruct the original tree](Klingon/Generate.lean#L71-L95), even when the sentence is ambiguous.
+[Parsing](Klingon/Language.lean#L86-L96) returns exactly the trees licensed by the grammar. [Generation](Klingon/Generate.lean#L71-L95) can recover each tree from its words and rule names, even when the sentence has several readings.
 
-Whether the grammar gets Klingon right is an empirical question. The project has 6,041 lexical entries and [executable checks](Examples.lean) for everything from consonant clusters to indirect objects. The [audits](REFERENCE.md#audit) cover 1,291 dictionary and example records, including passages, idioms and fragments. Those examples helped shape the grammar.
-
-[Explore the CLI and proofs](REFERENCE.md) · [Read the grammar decisions](DECISIONS.md) · [Inspect unresolved examples](OUTSTANDING.md)
-
-If you know a sentence this accepts for the wrong reason, [send the sentence, the intended reading and a source](https://github.com/blader/klingon-lean/issues/new). Page numbers are especially useful.
+[CLI reference](REFERENCE.md#explore-the-grammar) · [Lean examples](Examples.lean) · [Corpus results](REFERENCE.md#audit) · [Grammar decisions](DECISIONS.md) · [Unresolved examples](OUTSTANDING.md)
